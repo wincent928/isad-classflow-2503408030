@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>需求分析说明书 · ClassFlow 交付文档</title>
+<style>
+    :root{
+      --p:#4f6ef7; --p-dark:#3b55d9; --ink:#1f2533; --sub:#667085;
+      --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --soft:#f0f3fa;
+      --ok:#12805c; --ok-bg:#e9f8f1; --warn:#9a6b00; --warn-bg:#fff7e0;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top:64px}
+    body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65}
+
+    /* 顶部导航 */
+    .navbar{position:sticky; top:0; z-index:500; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+    .brand{font-weight:800; font-size:15px; color:var(--p); white-space:nowrap}
+    .brand small{color:var(--sub); font-weight:500; margin-left:6px}
+    .nav-links{display:flex; gap:4px; flex-wrap:wrap}
+    .nav-links a{font-size:13px; color:var(--sub); text-decoration:none; padding:4px 9px; border-radius:8px}
+    .nav-links a:hover{background:var(--soft); color:var(--p)}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 20px 90px}
+
+    /* 头图 */
+    .hero{background:linear-gradient(135deg,#4f6ef7,#6d5df6); color:#fff; border-radius:20px; padding:32px 34px; box-shadow:0 16px 40px rgba(79,110,247,.28)}
+    .hero h1{font-size:27px; margin:0 0 8px}
+    .hero p{margin:0; opacity:.92; font-size:14.5px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+    .badge{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 13px; font-size:12.5px}
+
+    /* 章节 */
+    section{margin-top:34px}
+    .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+    .sec-no{font-size:13px; font-weight:800; color:#fff; background:var(--p); border-radius:8px; padding:3px 9px}
+    .sec-head h2{font-size:20px; margin:0}
+    .sec-head .hint{color:var(--sub); font-size:12.5px; margin-left:auto}
+
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin:14px 0; box-shadow:0 2px 8px rgba(31,37,51,.03)}
+    .card h3{font-size:15.5px; margin:2px 0 12px; color:var(--ink)}
+    .card h4{font-size:14px; margin:16px 0 8px; color:var(--p-dark)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+    p{margin:8px 0}
+    .muted{color:var(--sub); font-size:13px}
+    .lead{color:var(--sub)}
+
+    /* 表格 */
+    .tw{overflow:auto; border:1px solid var(--line); border-radius:10px; margin:10px 0}
+    table{border-collapse:collapse; width:100%; font-size:13px}
+    th,td{border-bottom:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+    th{background:var(--soft); font-weight:700; white-space:nowrap; position:sticky; top:0}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbff}
+
+    /* 代码块 */
+    pre{background:#1f2533; color:#e7ebf5; border-radius:10px; padding:14px 16px; overflow:auto; font-size:12.5px; line-height:1.55; margin:10px 0}
+    code{font-family:Consolas,"SF Mono",Menlo,monospace}
+    p code,td code,li code{background:var(--soft); color:var(--p-dark); border-radius:5px; padding:1px 5px; font-size:12px}
+
+    /* 要点卡片 */
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+    .kpi b{display:block; font-size:24px; color:var(--p)}
+    .kpi span{font-size:12.5px; color:var(--sub)}
+    .ok{color:var(--ok); font-weight:700}
+    .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; margin:1px 3px 1px 0}
+    .tag.b{background:#eaf0ff; color:var(--p-dark)}
+    .tag.g{background:var(--ok-bg); color:var(--ok)}
+    .tag.y{background:var(--warn-bg); color:var(--warn)}
+    details{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff}
+    summary{cursor:pointer; font-size:13px; color:var(--p-dark); font-weight:600}
+
+    /* 方框图 */
+    .arch{display:grid; gap:8px; margin:10px 0}
+    .arch .band{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#fbfcff}
+    .arch .band > b{font-size:12px; color:var(--sub)}
+    .nodes{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .node{background:#fff; border:1px solid var(--line); border-left:3px solid var(--p); border-radius:8px; padding:7px 11px; font-size:12.5px}
+    .node small{display:block; color:var(--sub); font-size:11px}
+    .arrow{text-align:center; color:var(--p); font-size:12px; margin:2px 0}
+
+    ol.steps{padding-left:22px} ol.steps li{margin:5px 0}
+    ul.clean{padding-left:20px} ul.clean li{margin:4px 0}
+    .foot{text-align:center; color:var(--sub); font-size:12.5px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+    @media print{.navbar{position:static}.card,section{break-inside:avoid}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-inner">
+    <div class="brand">ClassFlow 交付文档<small>拆分单页版 · 需求分析说明书</small></div>
+    <nav class="nav-links"><a href="index.html">综合总览</a><a href="交付00-README与运行说明.html">交付00-README与运行说明</a><a href="交付01-规划与可行性.html">交付01-规划与可行性</a><a href="交付02-需求分析.html">交付02-需求分析</a><a href="交付03-总体设计.html">交付03-总体设计</a><a href="交付04-详细设计.html">交付04-详细设计</a><a href="交付05-实施验证记录.html">交付05-实施验证记录</a><a href="交付06-测试报告.html">交付06-测试报告</a><a href="交付07-部署交付.html">交付07-部署交付</a><a href="交付08-AI交互过程证明.html">交付08-AI交互过程证明</a><a href="交付09-变更记录.html">交付09-变更记录</a><a href="交付10-交付清单.html">交付10-交付清单</a><a href="交付11-自动化验证输出.html">交付11-自动化验证输出</a><a href="交付12-数据归档样例.html">交付12-数据归档样例</a></nav>
+  </div>
+</div>
+<div class="wrap">
+<div class="sec-head"><span class="sec-no">D2</span><h2>需求分析说明书</h2><span class="hint">阶段二 · 教材第 3 章</span></div>
+    <div class="card">
+      <h3>一、选题与评分点对应</h3>
+      <div class="tw"><table>
+        <thead><tr><th>本题内容</th><th>对应评分点</th></tr></thead>
+        <tbody>
+          <tr><td>四类 JSON 入仓（考勤 / 弹幕 / 题目 / 答卷）</td><td>方向 1 + A5 + 加分项「过程化课堂数据完整入仓」</td></tr>
+          <tr><td>口令哈希 + 防重复作答 + 统计透明可导出</td><td>方向 2 + A3 + A4 + 加分项「公平性机制」</td></tr>
+          <tr><td>名单导入健壮性；同步去重 / 降级 / 补拉</td><td>A1、A2</td></tr>
+          <tr><td>自动化测试脚本</td><td>加分项「自动化测试脚本」</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>二、用例模型（14 个）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>用例</th><th>参与者</th><th>关系</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>UC1 导入名单</td><td>教师</td><td>含 UC12</td><td>粘贴 / 文件导入班级名单</td></tr>
+          <tr><td>UC2 标记考勤</td><td>教师</td><td>扩展 UC9</td><td>六态标记与备注</td></tr>
+          <tr><td>UC3 发送弹幕</td><td>学生</td><td>—</td><td>弹幕上墙</td></tr>
+          <tr><td>UC4 作答随堂题</td><td>学生</td><td>—</td><td>单选作答，防重复</td></tr>
+          <tr><td>UC5 发布题目</td><td>教师</td><td>含 UC11</td><td>先校验教师身份</td></tr>
+          <tr><td>UC6 查看答题统计</td><td>教师</td><td>扩展 UC13</td><td>可选导出 CSV</td></tr>
+          <tr><td>UC7 管理弹幕</td><td>教师</td><td>—</td><td>隐藏不当弹幕</td></tr>
+          <tr><td>UC8 归档课堂数据</td><td>教师</td><td>含 UC11、UC14</td><td>四类 JSON 入仓，含脱敏</td></tr>
+          <tr><td>UC9 上传名单到仓库</td><td>教师</td><td>—</td><td>通过仓库接口上传</td></tr>
+          <tr><td>UC10 配置云端连接</td><td>管理员</td><td>—</td><td>切换 Mock / 真实云端</td></tr>
+          <tr><td>UC11 校验教师身份</td><td>被包含</td><td>—</td><td>SHA-256 摘要校验</td></tr>
+          <tr><td>UC12 名单导入体检</td><td>被包含</td><td>—</td><td>重复 / 非法 / 缺专业检测</td></tr>
+          <tr><td>UC13 导出统计 CSV</td><td>扩展</td><td>—</td><td>统计结果导出</td></tr>
+          <tr><td>UC14 学号脱敏</td><td>被包含</td><td>—</td><td>归档前隐私处理</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>三、用户故事（6 条）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>用户故事</th><th>验收标准（可测试）</th></tr></thead>
+        <tbody>
+          <tr><td>US-01</td><td>教师导入名单时自动发现重复 / 非法学号并给出行号</td><td>异常行高亮 + 行号；汇总「成功 3 行 / 跳过 2 行」；跳过明细含原因</td></tr>
+          <tr><td>US-02</td><td>教师课后一键归档四类数据进仓库</td><td>生成 4 类 JSON；学号形如 2503****01；文件含课堂 / 时间 / 类型头部</td></tr>
+          <tr><td>US-03</td><td>教师口令不在前端源码出现</td><td>源码搜索完整口令串无结果；正确口令进入、错误被拒；控制台无凭据</td></tr>
+          <tr><td>US-04</td><td>学生每题只能提交一次</td><td>再次提交被拒并提示；统计中该生只计 1 票</td></tr>
+          <tr><td>US-05</td><td>教师看到各选项占比、正确率并导出 CSV</td><td>占比横条 + 正确率；CSV 可被 Excel 打开；无作答显示空状态</td></tr>
+          <tr><td>US-06</td><td>断网明确提示并停止无效轮询</td><td>连续失败 3 次降级并停轮询；回可见补拉恢复；每通道仅一个定时器</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>四、功能需求（FR-01 ~ FR-12）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>需求</th><th>优先级</th><th>用例</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>学号校验为 8–12 位纯数字，非法给出行号</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-02</td><td>检测重复学号，预览高亮并说明跳过原因</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-03</td><td>专业为空填「未填写」并在汇总提示</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-04</td><td>显示「成功 N / 跳过 M」与明细表</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-05</td><td>弹幕 / 题目按已见最大 id 去重</td><td>Must</td><td>UC3/5</td></tr>
+          <tr><td>FR-06</td><td>连续失败 3 次降级、回可见补拉、不叠加定时器</td><td>Must</td><td>UC10</td></tr>
+          <tr><td>FR-07</td><td>口令仅以 SHA-256 摘要存前端，源码与控制台无明文</td><td>Must</td><td>UC5/8/11</td></tr>
+          <tr><td>FR-08</td><td>同题仅提交一次，重复被拒</td><td>Must</td><td>UC4</td></tr>
+          <tr><td>FR-09</td><td>统计显示人数占比、正确率、空状态、CSV 导出</td><td>Must</td><td>UC6/13</td></tr>
+          <tr><td>FR-10</td><td>一键归档四类 JSON 到仓库 data/</td><td>Should</td><td>UC8</td></tr>
+          <tr><td>FR-11</td><td>统一命名与字段规范，学号脱敏、答卷仅昵称</td><td>Should</td><td>UC8/14</td></tr>
+          <tr><td>FR-12</td><td>自动化测试覆盖解析 / 校验 / 统计 / 脱敏 / 哈希</td><td>Could</td><td>UC12</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>五、非功能需求（可度量，6 条）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>需求</th><th>度量判据</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>名单解析性能</td><td>500 行解析耗时 ≤ 1 秒</td></tr>
+          <tr><td>NFR-02</td><td>归档时效</td><td>点击归档到 4 文件写入 ≤ 10 秒</td></tr>
+          <tr><td>NFR-03</td><td>凭据安全</td><td>口令与 PAT 不明文出现在源码 / 控制台</td></tr>
+          <tr><td>NFR-04</td><td>兼容性</td><td>Chrome / Edge、375px 宽度、点击区 ≥ 40px</td></tr>
+          <tr><td>NFR-05</td><td>可靠性</td><td>弹幕重复上墙 = 0；每通道定时器 = 1</td></tr>
+          <tr><td>NFR-06</td><td>可验证性</td><td>语法检查双文件 + 43 项断言全部通过且可复现</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>六、需求追踪矩阵</h3>
+      <div class="tw"><table>
+        <thead><tr><th>需求</th><th>设计章节</th><th>实现模块（函数）</th><th>测试</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>详细设计 §1、§3</td><td>validateSid() / buildImportPlan()</td><td>T10–T15、T18</td></tr>
+          <tr><td>FR-02</td><td>详细设计 §1、§3</td><td>previewIssues() / buildImportPlan()</td><td>T16、T17、T20</td></tr>
+          <tr><td>FR-03</td><td>详细设计 §3</td><td>buildImportPlan()（major 缺省）</td><td>T19</td></tr>
+          <tr><td>FR-04</td><td>详细设计 §3</td><td>showImportSuccess() / confirmImport()</td><td>TC-04</td></tr>
+          <tr><td>FR-05</td><td>总体设计 §1 / 详细设计 §2</td><td>makeSyncChannel() seen 集合</td><td>TC-08、NFR-05</td></tr>
+          <tr><td>FR-06</td><td>详细设计 §2</td><td>makeSyncChannel() / bindVisibility()</td><td>TC-09、TC-10</td></tr>
+          <tr><td>FR-07</td><td>详细设计 §4</td><td>sha256Hex() / verifyTeacherCode()</td><td>T32–T35</td></tr>
+          <tr><td>FR-08</td><td>详细设计 §4</td><td>submitAnswer() 重复检测</td><td>TC-11</td></tr>
+          <tr><td>FR-09</td><td>详细设计 §3</td><td>buildStatsView() / statsCsv() / showStats()</td><td>T22–T28、TC-12</td></tr>
+          <tr><td>FR-10</td><td>详细设计 §1</td><td>archiveClassroom() / writeArchiveFiles()</td><td>TC-13</td></tr>
+          <tr><td>FR-11</td><td>详细设计 §1</td><td>maskSid() / 归档命名</td><td>T29–T31</td></tr>
+          <tr><td>FR-12</td><td>测试报告 §1</td><td>run-tests.js</td><td>T01–T43</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  <div class="foot">本页为拆分单页版 · 综合总览请点顶部「综合总览」 · 《信息系统分析与设计》期末上机 · 2026 学年第一学期</div>
+</div>
+<script src="classflow-cloud.js"></script>
+<script src="classflow.js"></script>
+</body>
+</html>

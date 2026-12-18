@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部署交付手册 · ClassFlow 交付文档</title>
+<style>
+    :root{
+      --p:#4f6ef7; --p-dark:#3b55d9; --ink:#1f2533; --sub:#667085;
+      --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --soft:#f0f3fa;
+      --ok:#12805c; --ok-bg:#e9f8f1; --warn:#9a6b00; --warn-bg:#fff7e0;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top:64px}
+    body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65}
+
+    /* 顶部导航 */
+    .navbar{position:sticky; top:0; z-index:500; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+    .brand{font-weight:800; font-size:15px; color:var(--p); white-space:nowrap}
+    .brand small{color:var(--sub); font-weight:500; margin-left:6px}
+    .nav-links{display:flex; gap:4px; flex-wrap:wrap}
+    .nav-links a{font-size:13px; color:var(--sub); text-decoration:none; padding:4px 9px; border-radius:8px}
+    .nav-links a:hover{background:var(--soft); color:var(--p)}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 20px 90px}
+
+    /* 头图 */
+    .hero{background:linear-gradient(135deg,#4f6ef7,#6d5df6); color:#fff; border-radius:20px; padding:32px 34px; box-shadow:0 16px 40px rgba(79,110,247,.28)}
+    .hero h1{font-size:27px; margin:0 0 8px}
+    .hero p{margin:0; opacity:.92; font-size:14.5px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+    .badge{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 13px; font-size:12.5px}
+
+    /* 章节 */
+    section{margin-top:34px}
+    .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+    .sec-no{font-size:13px; font-weight:800; color:#fff; background:var(--p); border-radius:8px; padding:3px 9px}
+    .sec-head h2{font-size:20px; margin:0}
+    .sec-head .hint{color:var(--sub); font-size:12.5px; margin-left:auto}
+
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin:14px 0; box-shadow:0 2px 8px rgba(31,37,51,.03)}
+    .card h3{font-size:15.5px; margin:2px 0 12px; color:var(--ink)}
+    .card h4{font-size:14px; margin:16px 0 8px; color:var(--p-dark)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+    p{margin:8px 0}
+    .muted{color:var(--sub); font-size:13px}
+    .lead{color:var(--sub)}
+
+    /* 表格 */
+    .tw{overflow:auto; border:1px solid var(--line); border-radius:10px; margin:10px 0}
+    table{border-collapse:collapse; width:100%; font-size:13px}
+    th,td{border-bottom:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+    th{background:var(--soft); font-weight:700; white-space:nowrap; position:sticky; top:0}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbff}
+
+    /* 代码块 */
+    pre{background:#1f2533; color:#e7ebf5; border-radius:10px; padding:14px 16px; overflow:auto; font-size:12.5px; line-height:1.55; margin:10px 0}
+    code{font-family:Consolas,"SF Mono",Menlo,monospace}
+    p code,td code,li code{background:var(--soft); color:var(--p-dark); border-radius:5px; padding:1px 5px; font-size:12px}
+
+    /* 要点卡片 */
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+    .kpi b{display:block; font-size:24px; color:var(--p)}
+    .kpi span{font-size:12.5px; color:var(--sub)}
+    .ok{color:var(--ok); font-weight:700}
+    .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; margin:1px 3px 1px 0}
+    .tag.b{background:#eaf0ff; color:var(--p-dark)}
+    .tag.g{background:var(--ok-bg); color:var(--ok)}
+    .tag.y{background:var(--warn-bg); color:var(--warn)}
+    details{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff}
+    summary{cursor:pointer; font-size:13px; color:var(--p-dark); font-weight:600}
+
+    /* 方框图 */
+    .arch{display:grid; gap:8px; margin:10px 0}
+    .arch .band{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#fbfcff}
+    .arch .band > b{font-size:12px; color:var(--sub)}
+    .nodes{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .node{background:#fff; border:1px solid var(--line); border-left:3px solid var(--p); border-radius:8px; padding:7px 11px; font-size:12.5px}
+    .node small{display:block; color:var(--sub); font-size:11px}
+    .arrow{text-align:center; color:var(--p); font-size:12px; margin:2px 0}
+
+    ol.steps{padding-left:22px} ol.steps li{margin:5px 0}
+    ul.clean{padding-left:20px} ul.clean li{margin:4px 0}
+    .foot{text-align:center; color:var(--sub); font-size:12.5px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+    @media print{.navbar{position:static}.card,section{break-inside:avoid}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-inner">
+    <div class="brand">ClassFlow 交付文档<small>拆分单页版 · 部署交付手册</small></div>
+    <nav class="nav-links"><a href="index.html">综合总览</a><a href="交付00-README与运行说明.html">交付00-README与运行说明</a><a href="交付01-规划与可行性.html">交付01-规划与可行性</a><a href="交付02-需求分析.html">交付02-需求分析</a><a href="交付03-总体设计.html">交付03-总体设计</a><a href="交付04-详细设计.html">交付04-详细设计</a><a href="交付05-实施验证记录.html">交付05-实施验证记录</a><a href="交付06-测试报告.html">交付06-测试报告</a><a href="交付07-部署交付.html">交付07-部署交付</a><a href="交付08-AI交互过程证明.html">交付08-AI交互过程证明</a><a href="交付09-变更记录.html">交付09-变更记录</a><a href="交付10-交付清单.html">交付10-交付清单</a><a href="交付11-自动化验证输出.html">交付11-自动化验证输出</a><a href="交付12-数据归档样例.html">交付12-数据归档样例</a></nav>
+  </div>
+</div>
+<div class="wrap">
+<div class="sec-head"><span class="sec-no">D7</span><h2>部署交付手册</h2><span class="hint">阶段七 · 教材第 9 章</span></div>
+    <div class="card">
+      <h3>一、交付与运行方式</h3>
+      <div class="tw"><table>
+        <thead><tr><th>形态</th><th>步骤</th><th>环境要求</th></tr></thead>
+        <tbody>
+          <tr><td>独立原型（复核用）</td><td>双击打开本页 index.html</td><td>最新版浏览器，无需联网与构建</td></tr>
+          <tr><td>教材站集成</td><td>按原路径引入两个脚本文件</td><td>站点原有解析库保持不变</td></tr>
+          <tr><td>接入真实云端</td><td>替换为教师发放的真实适配层（8 方法签名一致）</td><td>仅在许可的测试课堂号下操作</td></tr>
+        </tbody>
+      </table></div>
+      <h3>二、提交方式</h3>
+      <ol class="steps">
+        <li>自建仓库（命名为 isad-classflow-学号），推送全部交付内容并向判卷人开放读取权限。</li>
+        <li>语义化提交，如「功能：名单导入健壮性」「数据：归档样例」。</li>
+        <li>在课程指定仓库新建议题：标题「[期末上机] 学号-姓名」；正文含仓库链接、交互证明路径、现场演示与验证情况。</li>
+      </ol>
+      <h3>三、回滚方案</h3>
+      <div class="tw"><table>
+        <thead><tr><th>故障场景</th><th>回滚步骤</th></tr></thead>
+        <tbody>
+          <tr><td>改动引入严重缺陷</td><td>定位基线提交 → 恢复原版两个脚本 → 提交回退 → 刷新验证五类功能</td></tr>
+          <tr><td>归档数据错误 / 含敏感信息</td><td>回退对应归档提交（不改写历史）→ 修正后重新归档新时间戳文件</td></tr>
+          <tr><td>名单上传覆盖错误</td><td>找回上一版本 → 重新提交 → 核对名单人数一致</td></tr>
+        </tbody>
+      </table></div>
+      <h3>四、运维监控（指标与告警阈值）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>指标</th><th>正常范围</th><th>告警阈值</th></tr></thead>
+        <tbody>
+          <tr><td>归档提交成功率</td><td>100%</td><td>1 次失败即检查授权与网络</td></tr>
+          <tr><td>互动消息重复率</td><td>0%</td><td>&gt; 0 即回查去重逻辑</td></tr>
+          <tr><td>异常发言率</td><td>&lt; 5%</td><td>≥ 5% 触发课堂提醒</td></tr>
+          <tr><td>同步降级次数</td><td>0 次 / 课堂</td><td>≥ 2 次检查网络与云端</td></tr>
+        </tbody>
+      </table></div>
+      <h3>五、个人时间日志</h3>
+      <div class="tw"><table>
+        <thead><tr><th>阶段</th><th>实际耗时</th><th>计划</th><th>偏差原因</th></tr></thead>
+        <tbody>
+          <tr><td>一 规划与可行性</td><td>20 分钟</td><td>15 分钟</td><td>痛点证据需逐函数核对源码行号</td></tr>
+          <tr><td>二 需求分析</td><td>30 分钟</td><td>30 分钟</td><td>无</td></tr>
+          <tr><td>三 总体设计</td><td>40 分钟</td><td>30 分钟</td><td>接口清单逐条补错误情形</td></tr>
+          <tr><td>四 详细设计</td><td>35 分钟</td><td>30 分钟</td><td>建表语句与入仓规范细化</td></tr>
+          <tr><td>五 系统实施</td><td>55 分钟</td><td>45 分钟</td><td>降级状态机与异步化调整</td></tr>
+          <tr><td>六 系统测试</td><td>40 分钟</td><td>40 分钟</td><td>无</td></tr>
+          <tr><td>七 部署交付与归档</td><td>50 分钟</td><td>35 分钟</td><td>交互记录逐条整理与核验</td></tr>
+          <tr><td><b>合计</b></td><td><b>270 分钟</b></td><td>225 分钟</td><td>超支 20%，主因是证据化工作量</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  <div class="foot">本页为拆分单页版 · 综合总览请点顶部「综合总览」 · 《信息系统分析与设计》期末上机 · 2026 学年第一学期</div>
+</div>
+<script src="classflow-cloud.js"></script>
+<script src="classflow.js"></script>
+</body>
+</html>

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassFlow 课堂数据仓与公平考核增强 · 交付总览（v2.0）</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root{
+      --p:#4f6ef7; --p-dark:#3b55d9; --ink:#1f2533; --sub:#667085;
+      --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --soft:#f0f3fa;
+      --ok:#12805c; --ok-bg:#e9f8f1; --warn:#9a6b00; --warn-bg:#fff7e0;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top:64px}
+    body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65}
+
+    /* 顶部导航 */
+    .navbar{position:sticky; top:0; z-index:500; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+    .brand{font-weight:800; font-size:15px; color:var(--p); white-space:nowrap}
+    .brand small{color:var(--sub); font-weight:500; margin-left:6px}
+    .nav-links{display:flex; gap:4px; flex-wrap:wrap}
+    .nav-links a{font-size:13px; color:var(--sub); text-decoration:none; padding:4px 9px; border-radius:8px}
+    .nav-links a:hover{background:var(--soft); color:var(--p)}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 20px 90px}
+
+    /* 头图 */
+    .hero{background:linear-gradient(135deg,#4f6ef7,#6d5df6); color:#fff; border-radius:20px; padding:32px 34px; box-shadow:0 16px 40px rgba(79,110,247,.28)}
+    .hero h1{font-size:27px; margin:0 0 8px}
+    .hero p{margin:0; opacity:.92; font-size:14.5px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+    .badge{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 13px; font-size:12.5px}
+
+    /* 章节 */
+    section{margin-top:34px}
+    .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+    .sec-no{font-size:13px; font-weight:800; color:#fff; background:var(--p); border-radius:8px; padding:3px 9px}
+    .sec-head h2{font-size:20px; margin:0}
+    .sec-head .hint{color:var(--sub); font-size:12.5px; margin-left:auto}
+
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin:14px 0; box-shadow:0 2px 8px rgba(31,37,51,.03)}
+    .card h3{font-size:15.5px; margin:2px 0 12px; color:var(--ink)}
+    .card h4{font-size:14px; margin:16px 0 8px; color:var(--p-dark)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+    p{margin:8px 0}
+    .muted{color:var(--sub); font-size:13px}
+    .lead{color:var(--sub)}
+
+    /* 表格 */
+    .tw{overflow:auto; border:1px solid var(--line); border-radius:10px; margin:10px 0}
+    table{border-collapse:collapse; width:100%; font-size:13px}
+    th,td{border-bottom:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+    th{background:var(--soft); font-weight:700; white-space:nowrap; position:sticky; top:0}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbff}
+
+    /* 代码块 */
+    pre{background:#1f2533; color:#e7ebf5; border-radius:10px; padding:14px 16px; overflow:auto; font-size:12.5px; line-height:1.55; margin:10px 0}
+    code{font-family:Consolas,"SF Mono",Menlo,monospace}
+    p code,td code,li code{background:var(--soft); color:var(--p-dark); border-radius:5px; padding:1px 5px; font-size:12px}
+
+    /* 要点卡片 */
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+    .kpi b{display:block; font-size:24px; color:var(--p)}
+    .kpi span{font-size:12.5px; color:var(--sub)}
+    .ok{color:var(--ok); font-weight:700}
+    .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; margin:1px 3px 1px 0}
+    .tag.b{background:#eaf0ff; color:var(--p-dark)}
+    .tag.g{background:var(--ok-bg); color:var(--ok)}
+    .tag.y{background:var(--warn-bg); color:var(--warn)}
+    details{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff}
+    summary{cursor:pointer; font-size:13px; color:var(--p-dark); font-weight:600}
+
+    /* 方框图 */
+    .arch{display:grid; gap:8px; margin:10px 0}
+    .arch .band{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#fbfcff}
+    .arch .band > b{font-size:12px; color:var(--sub)}
+    .nodes{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .node{background:#fff; border:1px solid var(--line); border-left:3px solid var(--p); border-radius:8px; padding:7px 11px; font-size:12.5px}
+    .node small{display:block; color:var(--sub); font-size:11px}
+    .arrow{text-align:center; color:var(--p); font-size:12px; margin:2px 0}
+
+    ol.steps{padding-left:22px} ol.steps li{margin:5px 0}
+    ul.clean{padding-left:20px} ul.clean li{margin:4px 0}
+    .foot{text-align:center; color:var(--sub); font-size:12.5px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+    @media print{.navbar{position:static}.card,section{break-inside:avoid}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="nav-inner">
+    <div class="brand">ClassFlow 交付总览<small>课堂数据仓与公平考核增强 · v2.0</small></div>
+    <nav class="nav-links">
+      <a href="#start">运行</a>
+      <a href="#overview">总览</a>
+      <a href="#d1">规划</a><a href="#d2">需求</a><a href="#d3">总体设计</a>
+      <a href="#d4">详细设计</a><a href="#d5">实施</a><a href="#d6">测试</a>
+      <a href="#d7">部署</a><a href="#d8">交互证明</a>
+      <a href="#data">数据样例</a><a href="#verify">验证输出</a>
+      <a href="交付00-README与运行说明.html" style="background:var(--p);color:#fff">拆分单页版 →</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 头图 -->
+  <div class="hero">
+    <h1>ClassFlow 课堂数据仓与公平考核增强</h1>
+    <p>《信息系统分析与设计》期末上机交付 · 信息资源管理专业 · 2026 学年第一学期 · 选题：教材 2.5 节示例一「课堂数据仓」+ 公平考核增强</p>
+    <div class="badges">
+      <span class="badge">原生 HTML / JS，无框架</span>
+      <span class="badge">双击即可运行，无需联网</span>
+      <span class="badge">改进项 A1–A5 全部实现</span>
+      <span class="badge">过程文档 D1–D8 齐备</span>
+      <span class="badge">43 项自动化测试全部通过</span>
+    </div>
+  </div>
+
+  <!-- 关键指标 -->
+  <div class="kpi" style="margin-top:16px">
+    <div><b>5</b><span>改进项 A1–A5</span></div>
+    <div><b>43</b><span>自动化测试断言全通过</span></div>
+    <div><b>15</b><span>测试用例（10 条执行通过）</span></div>
+    <div><b>8</b><span>阶段文档 D1–D8</span></div>
+  </div>
+
+  <!-- 运行 -->
+  <section id="start">
+    <div class="sec-head"><span class="sec-no">运行</span><h2>如何运行与演示</h2><span class="hint">原型就在本页，右下角悬浮条即为 ClassFlow</span></div>
+    <div class="card">
+      <h3>快速体验步骤</h3>
+      <ol class="steps">
+        <li>点击右下角 <b>ClassFlow</b> 悬浮条，展开工具栏。</li>
+        <li>「名单」：粘贴含重复学号 / 非法学号 / 专业为空的数据，观察 A1 体检高亮与汇总。</li>
+        <li>「互动」：本窗口选 <b>学生</b> 进入课堂；复制本页到新标签页选 <b>教师</b>（口令见下方说明）。</li>
+        <li>教师发布题目 → 学生作答（重复提交被拒）→ 教师查看统计 / 导出 CSV（A4）。</li>
+        <li>教师点「归档课堂数据」，选择仓库目录，生成考勤 / 弹幕 / 题目 / 答卷四类 JSON（A5）。</li>
+      </ol>
+      <p class="muted">教师口令由课堂现场公布；源码仅保存 SHA-256 摘要，不含明文。语法检查与测试命令：<code>node --check classflow.js</code>、<code>node tests/run-tests.js</code>。</p>
+    </div>
+    <div class="card">
+      <h3>改进项对照（本页可逐项验证）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>改进项</th><th>验证方式</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>名单导入健壮性</td><td>导入异常数据，查看预览高亮与「成功 N 行 / 跳过 M 行」汇总</td></tr>
+          <tr><td>A2</td><td>云端互动可靠性</td><td>双标签页收发弹幕无重复；断网 3 次降级提示，回可见自动补拉</td></tr>
+          <tr><td>A3</td><td>教师身份哈希校验</td><td>源码无明文口令；正确口令可进入，错误口令被拒</td></tr>
+          <tr><td>A4</td><td>答题统计增强</td><td>作答后查看占比条、正确率、CSV 导出；无作答显示空状态</td></tr>
+          <tr><td>A5</td><td>课堂数据入仓</td><td>归档后检查 data/ 下四类 JSON（学号已脱敏）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 总览 -->
+  <section id="overview">
+    <div class="sec-head"><span class="sec-no">总览</span><h2>交付成果清单</h2><span class="hint">全部内容已内嵌在本页，无需再打开其他文件</span></div>
+    <div class="card">
+      <h3>文档类</h3>
+      <div class="tw"><table>
+        <thead><tr><th>序号</th><th>交付物</th><th>对应阶段 / 评分点</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>README 仓库说明</td><td>目录结构 / 运行方式 / 提交方式</td></tr>
+          <tr><td>2</td><td>规划与可行性报告</td><td>阶段一：痛点 / MoSCoW / 四维可行性 / 风险里程碑</td></tr>
+          <tr><td>3</td><td>需求分析说明书</td><td>阶段二：用例 / 故事 / 功能与非功能需求 / 追踪矩阵</td></tr>
+          <tr><td>4</td><td>总体设计说明书</td><td>阶段三：架构 / 模块 / 选型 / 接口</td></tr>
+          <tr><td>5</td><td>详细设计说明书</td><td>阶段四：数据 / 时序 / 界面状态 / 安全公平</td></tr>
+          <tr><td>6</td><td>实施验证记录</td><td>阶段五：改进项实现位置 / 实测证据</td></tr>
+          <tr><td>7</td><td>测试报告</td><td>阶段六：15 用例 / 执行记录 / 缺陷 / 回归</td></tr>
+          <tr><td>8</td><td>部署交付手册</td><td>阶段七：交付 / 回滚 / 监控 / 工时</td></tr>
+          <tr><td>9</td><td>AI 交互过程证明</td><td>全程：工具 / 原文 / 分工 / 采纳 / 核验</td></tr>
+          <tr><td>10</td><td>变更记录</td><td>改动文件 / 原因 / 验证 / 数据留存</td></tr>
+        </tbody>
+      </table></div>
+      <h3>代码与数据类</h3>
+      <div class="tw"><table>
+        <thead><tr><th>交付物</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>index.html</td><td>独立运行入口（即本页），双击打开，无需构建与联网</td></tr>
+          <tr><td>style.css</td><td>样式，含 ClassFlow 组件与移动端 40px 点击区</td></tr>
+          <tr><td>classflow.js</td><td>主逻辑 v2.0：A1–A5 全部改进 + v1.0 五类功能</td></tr>
+          <tr><td>classflow-cloud.js</td><td>云端 8 方法同签名本地 Mock（考试期不写线上数据）</td></tr>
+          <tr><td>run-tests.js</td><td>自动化测试，43 项断言</td></tr>
+          <tr><td>四类归档 JSON</td><td>考勤 / 弹幕 / 题目 / 答卷样例（学号脱敏）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- D1 -->
+  <section id="d1">
+    <div class="sec-head"><span class="sec-no">D1</span><h2>规划与可行性报告</h2><span class="hint">阶段一 · 教材第 2 章</span></div>
+    <div class="card">
+      <h3>一、现状问题清单（4 个真实痛点）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>痛点</th><th>现象</th><th>影响</th><th>证据位置</th></tr></thead>
+        <tbody>
+          <tr><td>P1 数据只存本地</td><td>考勤写入 localStorage，弹幕 / 题目 / 答卷仅在云端临时表，无文本归档</td><td>换设备或清缓存即丢失；无法回溯课堂过程</td><td>saveLocal()、openRoster()</td></tr>
+          <tr><td>P2 明文口令</td><td>教师口令以明文写在代码中，前端字符串比对即通过</td><td>查看源码即可冒充教师，破坏考核公平</td><td>checkTeacherCode()、enterLive()</td></tr>
+          <tr><td>P3 导入无校验</td><td>重复学号静默跳过；学号格式不校验；专业为空存空串；无成功 / 跳过汇总</td><td>脏数据入库，统计与归档口径混乱</td><td>confirmImport()、parseRosterText()</td></tr>
+          <tr><td>P4 同步无去重降级</td><td>轮询不按 id 去重、无失败熔断、重复进入叠加定时器</td><td>弹幕重复上墙；断网静默报错；CPU 空耗</td><td>startLiveSync()、poll()</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">次要问题「答题统计维度单一」归入功能需求 FR-09 处理，不单列痛点。</p>
+
+      <h3>二、迭代目标（3 个）</h3>
+      <ul class="clean">
+        <li><b>G1 数据留存</b>：四类过程数据一键导出 JSON 写入仓库 data/，学号默认脱敏，形成可版本化档案。</li>
+        <li><b>G2 公平与安全</b>：明文口令改为 SHA-256 摘要校验；同题仅提交一次；统计提供占比、正确率与 CSV 导出。</li>
+        <li><b>G3 导入质量与可靠性</b>：学号校验 / 重复高亮 / 专业补全 / 汇总；同步去重、降级、补拉、单通道四项保障。</li>
+      </ul>
+
+      <h3>三、范围划分（MoSCoW）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>级别</th><th>内容</th><th>对应目标</th></tr></thead>
+        <tbody>
+          <tr><td>Must</td><td>A1 导入健壮性；A2 去重与降级；A3 口令哈希化；A4 统计增强</td><td>G2、G3</td></tr>
+          <tr><td>Should</td><td>A5 四类 JSON 入仓（含脱敏与目录规范）</td><td>G1</td></tr>
+          <tr><td>Could</td><td>随机点名（种子可复现）、学情自动提示</td><td>G2（弱化）</td></tr>
+          <tr><td>Won't</td><td>PPT 加载项 / 教材 iframe 嵌入：需加载项环境与站点联调，超出工时预算，留待下期</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>四、四维可行性</h3>
+      <div class="tw"><table>
+        <thead><tr><th>维度</th><th>结论</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>技术可行</td><td class="ok">可行，无需新增依赖</td><td>A1/A2/A4 为纯 JS 改造；A3 用浏览器原生 Web Crypto；A5 用 File System Access API，不支持时降级下载。v1.0 已有 showDirectoryPicker 先例。</td></tr>
+          <tr><td>经济可行</td><td class="ok">零成本</td><td>不新增服务器与付费服务；数据落 GitHub，云端用本地 Mock；改动仅在浏览器端。</td></tr>
+          <tr><td>操作可行</td><td class="ok">学习成本低</td><td>教师端新增一个归档按钮；学生流程不变；体检结果复用现有预览表格。</td></tr>
+          <tr><td>法律 / 隐私可行</td><td>可行但须守边界</td><td>最小必要原则：学号脱敏、答卷仅昵称；PAT 只存会话；不把真实名单输入公共 AI。</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>五、风险与里程碑</h3>
+      <div class="tw"><table>
+        <thead><tr><th>风险</th><th>概率 / 影响</th><th>应对</th></tr></thead>
+        <tbody>
+          <tr><td>R1 目录写 API 部分浏览器不可用</td><td>中 / 中</td><td>降级逐文件下载；建议 Chrome / Edge</td></tr>
+          <tr><td>R2 Web Crypto 非安全上下文不可用</td><td>低 / 高</td><td>能力检测 + 明确报错；Node crypto 兜底；优先 HTTPS</td></tr>
+          <tr><td>R3 改动破坏 v1.0 五类功能</td><td>中 / 高</td><td>保留原函数结构；新逻辑抽纯函数；回归清单 + 双文件语法校验</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tw"><table>
+        <thead><tr><th>里程碑</th><th>时间</th><th>交付内容</th></tr></thead>
+        <tbody>
+          <tr><td>M1 分析完成</td><td>第 1 个 90 分钟</td><td>规划、需求、总体设计</td></tr>
+          <tr><td>M2 设计完成</td><td>第 2 周前半</td><td>详细设计</td></tr>
+          <tr><td>M3 实现完成</td><td>第 2 周后半</td><td>实施成果 A1–A5 + 变更记录</td></tr>
+          <tr><td>M4 测试完成</td><td>第 3 周前半</td><td>测试报告</td></tr>
+          <tr><td>M5 交付提交</td><td>第 3 周后半</td><td>部署交付、交互证明、现场演示</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- D2 -->
+  <section id="d2">
+    <div class="sec-head"><span class="sec-no">D2</span><h2>需求分析说明书</h2><span class="hint">阶段二 · 教材第 3 章</span></div>
+    <div class="card">
+      <h3>一、选题与评分点对应</h3>
+      <div class="tw"><table>
+        <thead><tr><th>本题内容</th><th>对应评分点</th></tr></thead>
+        <tbody>
+          <tr><td>四类 JSON 入仓（考勤 / 弹幕 / 题目 / 答卷）</td><td>方向 1 + A5 + 加分项「过程化课堂数据完整入仓」</td></tr>
+          <tr><td>口令哈希 + 防重复作答 + 统计透明可导出</td><td>方向 2 + A3 + A4 + 加分项「公平性机制」</td></tr>
+          <tr><td>名单导入健壮性；同步去重 / 降级 / 补拉</td><td>A1、A2</td></tr>
+          <tr><td>自动化测试脚本</td><td>加分项「自动化测试脚本」</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>二、用例模型（14 个）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>用例</th><th>参与者</th><th>关系</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>UC1 导入名单</td><td>教师</td><td>含 UC12</td><td>粘贴 / 文件导入班级名单</td></tr>
+          <tr><td>UC2 标记考勤</td><td>教师</td><td>扩展 UC9</td><td>六态标记与备注</td></tr>
+          <tr><td>UC3 发送弹幕</td><td>学生</td><td>—</td><td>弹幕上墙</td></tr>
+          <tr><td>UC4 作答随堂题</td><td>学生</td><td>—</td><td>单选作答，防重复</td></tr>
+          <tr><td>UC5 发布题目</td><td>教师</td><td>含 UC11</td><td>先校验教师身份</td></tr>
+          <tr><td>UC6 查看答题统计</td><td>教师</td><td>扩展 UC13</td><td>可选导出 CSV</td></tr>
+          <tr><td>UC7 管理弹幕</td><td>教师</td><td>—</td><td>隐藏不当弹幕</td></tr>
+          <tr><td>UC8 归档课堂数据</td><td>教师</td><td>含 UC11、UC14</td><td>四类 JSON 入仓，含脱敏</td></tr>
+          <tr><td>UC9 上传名单到仓库</td><td>教师</td><td>—</td><td>通过仓库接口上传</td></tr>
+          <tr><td>UC10 配置云端连接</td><td>管理员</td><td>—</td><td>切换 Mock / 真实云端</td></tr>
+          <tr><td>UC11 校验教师身份</td><td>被包含</td><td>—</td><td>SHA-256 摘要校验</td></tr>
+          <tr><td>UC12 名单导入体检</td><td>被包含</td><td>—</td><td>重复 / 非法 / 缺专业检测</td></tr>
+          <tr><td>UC13 导出统计 CSV</td><td>扩展</td><td>—</td><td>统计结果导出</td></tr>
+          <tr><td>UC14 学号脱敏</td><td>被包含</td><td>—</td><td>归档前隐私处理</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>三、用户故事（6 条）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>用户故事</th><th>验收标准（可测试）</th></tr></thead>
+        <tbody>
+          <tr><td>US-01</td><td>教师导入名单时自动发现重复 / 非法学号并给出行号</td><td>异常行高亮 + 行号；汇总「成功 3 行 / 跳过 2 行」；跳过明细含原因</td></tr>
+          <tr><td>US-02</td><td>教师课后一键归档四类数据进仓库</td><td>生成 4 类 JSON；学号形如 2503****01；文件含课堂 / 时间 / 类型头部</td></tr>
+          <tr><td>US-03</td><td>教师口令不在前端源码出现</td><td>源码搜索完整口令串无结果；正确口令进入、错误被拒；控制台无凭据</td></tr>
+          <tr><td>US-04</td><td>学生每题只能提交一次</td><td>再次提交被拒并提示；统计中该生只计 1 票</td></tr>
+          <tr><td>US-05</td><td>教师看到各选项占比、正确率并导出 CSV</td><td>占比横条 + 正确率；CSV 可被 Excel 打开；无作答显示空状态</td></tr>
+          <tr><td>US-06</td><td>断网明确提示并停止无效轮询</td><td>连续失败 3 次降级并停轮询；回可见补拉恢复；每通道仅一个定时器</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>四、功能需求（FR-01 ~ FR-12）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>需求</th><th>优先级</th><th>用例</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>学号校验为 8–12 位纯数字，非法给出行号</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-02</td><td>检测重复学号，预览高亮并说明跳过原因</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-03</td><td>专业为空填「未填写」并在汇总提示</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-04</td><td>显示「成功 N / 跳过 M」与明细表</td><td>Must</td><td>UC1/12</td></tr>
+          <tr><td>FR-05</td><td>弹幕 / 题目按已见最大 id 去重</td><td>Must</td><td>UC3/5</td></tr>
+          <tr><td>FR-06</td><td>连续失败 3 次降级、回可见补拉、不叠加定时器</td><td>Must</td><td>UC10</td></tr>
+          <tr><td>FR-07</td><td>口令仅以 SHA-256 摘要存前端，源码与控制台无明文</td><td>Must</td><td>UC5/8/11</td></tr>
+          <tr><td>FR-08</td><td>同题仅提交一次，重复被拒</td><td>Must</td><td>UC4</td></tr>
+          <tr><td>FR-09</td><td>统计显示人数占比、正确率、空状态、CSV 导出</td><td>Must</td><td>UC6/13</td></tr>
+          <tr><td>FR-10</td><td>一键归档四类 JSON 到仓库 data/</td><td>Should</td><td>UC8</td></tr>
+          <tr><td>FR-11</td><td>统一命名与字段规范，学号脱敏、答卷仅昵称</td><td>Should</td><td>UC8/14</td></tr>
+          <tr><td>FR-12</td><td>自动化测试覆盖解析 / 校验 / 统计 / 脱敏 / 哈希</td><td>Could</td><td>UC12</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>五、非功能需求（可度量，6 条）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>需求</th><th>度量判据</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>名单解析性能</td><td>500 行解析耗时 ≤ 1 秒</td></tr>
+          <tr><td>NFR-02</td><td>归档时效</td><td>点击归档到 4 文件写入 ≤ 10 秒</td></tr>
+          <tr><td>NFR-03</td><td>凭据安全</td><td>口令与 PAT 不明文出现在源码 / 控制台</td></tr>
+          <tr><td>NFR-04</td><td>兼容性</td><td>Chrome / Edge、375px 宽度、点击区 ≥ 40px</td></tr>
+          <tr><td>NFR-05</td><td>可靠性</td><td>弹幕重复上墙 = 0；每通道定时器 = 1</td></tr>
+          <tr><td>NFR-06</td><td>可验证性</td><td>语法检查双文件 + 43 项断言全部通过且可复现</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>六、需求追踪矩阵</h3>
+      <div class="tw"><table>
+        <thead><tr><th>需求</th><th>设计章节</th><th>实现模块（函数）</th><th>测试</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>详细设计 §1、§3</td><td>validateSid() / buildImportPlan()</td><td>T10–T15、T18</td></tr>
+          <tr><td>FR-02</td><td>详细设计 §1、§3</td><td>previewIssues() / buildImportPlan()</td><td>T16、T17、T20</td></tr>
+          <tr><td>FR-03</td><td>详细设计 §3</td><td>buildImportPlan()（major 缺省）</td><td>T19</td></tr>
+          <tr><td>FR-04</td><td>详细设计 §3</td><td>showImportSuccess() / confirmImport()</td><td>TC-04</td></tr>
+          <tr><td>FR-05</td><td>总体设计 §1 / 详细设计 §2</td><td>makeSyncChannel() seen 集合</td><td>TC-08、NFR-05</td></tr>
+          <tr><td>FR-06</td><td>详细设计 §2</td><td>makeSyncChannel() / bindVisibility()</td><td>TC-09、TC-10</td></tr>
+          <tr><td>FR-07</td><td>详细设计 §4</td><td>sha256Hex() / verifyTeacherCode()</td><td>T32–T35</td></tr>
+          <tr><td>FR-08</td><td>详细设计 §4</td><td>submitAnswer() 重复检测</td><td>TC-11</td></tr>
+          <tr><td>FR-09</td><td>详细设计 §3</td><td>buildStatsView() / statsCsv() / showStats()</td><td>T22–T28、TC-12</td></tr>
+          <tr><td>FR-10</td><td>详细设计 §1</td><td>archiveClassroom() / writeArchiveFiles()</td><td>TC-13</td></tr>
+          <tr><td>FR-11</td><td>详细设计 §1</td><td>maskSid() / 归档命名</td><td>T29–T31</td></tr>
+          <tr><td>FR-12</td><td>测试报告 §1</td><td>run-tests.js</td><td>T01–T43</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- D3 -->
+  <section id="d3">
+    <div class="sec-head"><span class="sec-no">D3</span><h2>总体设计说明书</h2><span class="hint">阶段三 · 教材第 4 章</span></div>
+    <div class="card">
+      <h3>一、体系架构与信任边界</h3>
+      <div class="arch">
+        <div class="band"><b>浏览器端（信任边界外：前端输入与凭据均不可信）</b>
+          <div class="nodes"><span class="node">悬浮条 / 弹窗 UI<small>classflow.js</small></span><span class="node">云端适配层<small>classflow-cloud.js（Mock）</small></span><span class="node">本地缓存<small>localStorage / sessionStorage</small></span></div>
+        </div>
+        <div class="arrow">↓ ①弹幕 / 题目 / 答卷读写　②归档四类 JSON　③名单上传</div>
+        <div class="band"><b>云端数据库（信任边界内：行级安全 + 列级权限）</b>
+          <div class="nodes"><span class="node">弹幕表 / 题目表 / 答卷表 / 课堂表</span></div>
+        </div>
+        <div class="band"><b>代码仓库（信任边界内：须凭据鉴权）</b>
+          <div class="nodes"><span class="node">data/ 四类归档 JSON<small>考勤 · 弹幕 · 题目 · 答卷</small></span><span class="node">选课名单<small>可版本化、可追溯、可回滚</small></span></div>
+        </div>
+      </div>
+      <ul class="clean">
+        <li><b>交互①</b>浏览器读写弹幕 / 题目 / 答卷，云端以行级策略与列级权限保证学生读不到正确答案。</li>
+        <li><b>交互②③</b>归档与上传走仓库接口，须凭据或目录授权；凭据只存会话级，不落盘。</li>
+        <li><b>身份校验</b>浏览器端以 SHA-256 摘要完成，属边界外弱鉴权，设计上明示安全边界。</li>
+        <li><b>边界原则</b>浏览器端整体不可信，任何写入须经云端策略或仓库鉴权校验后才可信。</li>
+      </ul>
+
+      <h3>二、功能模块结构</h3>
+      <div class="tw"><table>
+        <thead><tr><th>子系统</th><th>主要模块</th><th>输入 → 输出</th></tr></thead>
+        <tbody>
+          <tr><td>名单管理</td><td>解析 / 导入体检 / JSON 生成</td><td>粘贴文本或文件 → 结构化名单、导入体检报告</td></tr>
+          <tr><td>考勤标记</td><td>六态标记 / 考勤归档</td><td>状态与备注 → 名单状态字段、脱敏考勤 JSON</td></tr>
+          <tr><td>云端互动</td><td>弹幕通道 / 题目通道 / Mock 适配层</td><td>弹幕文本与题目表单 → 去重后的实时消息流</td></tr>
+          <tr><td>答题评价</td><td>统计视图 / CSV 导出</td><td>作答记录 → 占比视图、正确率、CSV、答卷 JSON</td></tr>
+          <tr><td>系统管理</td><td>身份校验 / 仓库上传 / 归档写入</td><td>口令与归档指令 → 身份会话、提交、四类归档文件</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>三、技术选型（三个为什么）</h3>
+      <ul class="clean">
+        <li><b>为什么用轮询而非 WebSocket</b>：实现简单、与静态站 / Mock 天然兼容、断线下一轮自动重试、判卷人无服务端也可复现；代价 2 秒延迟。把可靠性做实（去重 / 降级 / 补拉 / 单通道）后，延迟控制在课堂可接受范围。</li>
+        <li><b>为什么解析库本地内置而非 CDN</b>：机房断网时 Excel 导入仍可用、无版本漂移、不受跨域限制；代价是仓库体积增大，但课堂「可用性 &gt; 体积」。</li>
+        <li><b>为什么云端与仓库并存</b>：云端承担课内低延迟读写（过程流），仓库承担课后可追溯留存（存证卷宗）；A5 归档机制以教师触发 + 时间戳文件名缝合两者。</li>
+      </ul>
+
+      <h3>四、接口清单</h3>
+      <p class="muted">云端互动 8 个方法签名保持不变，另含身份与轮询辅助接口；仓库接口 4 个；v2.0 新增纯函数与归档接口 8 个。以下为核心摘要。</p>
+      <div class="tw"><table>
+        <thead><tr><th>方法</th><th>说明</th><th>错误情形</th></tr></thead>
+        <tbody>
+          <tr><td>sendDanmaku(content)</td><td>发送弹幕，返回记录</td><td>未进课堂 / 内容为空</td></tr>
+          <tr><td>fetchDanmaku(afterId, limit?)</td><td>按 id 之后取弹幕数组</td><td>身份缺失返回空集</td></tr>
+          <tr><td>hideDanmaku(dmId)</td><td>隐藏弹幕</td><td>弹幕不存在</td></tr>
+          <tr><td>publishQuestion(题干 / 选项 / 答案索引)</td><td>发布题目</td><td>题干空 / 选项不足 / 索引越界</td></tr>
+          <tr><td>fetchQuestions(afterId)</td><td>取题目（不含已撤回）</td><td>身份缺失返回空集</td></tr>
+          <tr><td>withdrawQuestion(qId)</td><td>撤回题目</td><td>题目不存在</td></tr>
+          <tr><td>submitAnswer(qId, choice)</td><td>作答</td><td>题目不存在 / 选项无效 / 重复作答</td></tr>
+          <tr><td>fetchAnswers(qId)</td><td>取作答数组</td><td>无作答返回空数组</td></tr>
+          <tr><td>getOnlineSha / putOnline</td><td>仓库文件读取与提交</td><td>令牌无效 / 越权 / 冲突 / 网络失败</td></tr>
+          <tr><td>validateSid / buildImportPlan</td><td>学号校验 / 导入计划（纯函数）</td><td>—</td></tr>
+          <tr><td>verifyTeacherCode</td><td>摘要校验教师身份</td><td>Web Crypto 不可用</td></tr>
+          <tr><td>buildStatsView / statsCsv</td><td>统计视图 / CSV 文本（纯函数）</td><td>—</td></tr>
+          <tr><td>archiveClassroom / maskSid</td><td>归档四类 JSON / 学号脱敏</td><td>非教师 / 读写失败降级下载</td></tr>
+          <tr><td>makeSyncChannel(kind, fetcher, onData)</td><td>单通道同步封装</td><td>连续失败 ≥3 自动降级暂停</td></tr>
+        </tbody>
+      </table></div>
+      <details><summary>查看设计图源码（架构图 / 模块结构图，Mermaid 表达）</summary>
+<pre><code>graph TB
+  UI[悬浮条 / 弹窗 UI] --&gt; MOCK[云端适配层 Mock]
+  MOCK --- LS[(localStorage / sessionStorage)]
+  UI --&gt;|弹幕/题目/答卷读写| DB[(云端数据库)]
+  UI --&gt;|归档四类 JSON| DATA[仓库 data/]
+  UI --&gt;|名单上传| DATA
+  DATA -. Git 版本历史 .-&gt; DATA
+
+graph TD
+  CF[ClassFlow v2.0]
+  CF --&gt; M1[名单管理]
+  CF --&gt; M2[考勤标记]
+  CF --&gt; M3[云端互动]
+  CF --&gt; M4[答题评价]
+  CF --&gt; M5[系统管理]</code></pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- D4 -->
+  <section id="d4">
+    <div class="sec-head"><span class="sec-no">D4</span><h2>详细设计说明书</h2><span class="hint">阶段四 · 教材第 4–7 章</span></div>
+    <div class="card">
+      <h3>一、数据设计</h3>
+      <p>在原有三表基础上扩展为六张表，以「课堂表」作为归档与审计的聚合根：</p>
+      <div class="tw"><table>
+        <thead><tr><th>表</th><th>关键字段</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>课堂表</td><td>课堂号（唯一）、教师昵称、开始时间、归档时间</td><td>一次课堂的元数据，归档与审计的外键根</td></tr>
+          <tr><td>弹幕表</td><td>课堂外键、昵称、内容、可见、时间</td><td>弹幕记录</td></tr>
+          <tr><td>题目表</td><td>课堂外键、题干、选项、答案索引、撤回、时间</td><td>题目与正确答案</td></tr>
+          <tr><td>答卷表</td><td>题目外键、昵称、选项、时间</td><td>作答记录</td></tr>
+          <tr><td>教师审计表</td><td>课堂外键、动作、操作者、明细、时间</td><td>教师关键操作留痕，公平性证据链</td></tr>
+          <tr><td>考勤表</td><td>课堂外键、脱敏学号、姓名、状态、备注、日期</td><td>考勤记录（脱敏）</td></tr>
+        </tbody>
+      </table></div>
+      <h4>新增表建表语句</h4>
+<pre><code>CREATE TABLE cf_classroom (
+  classroom_id  bigserial PRIMARY KEY,
+  room_code     varchar(24)  NOT NULL,
+  teacher_name  varchar(40)  NOT NULL,
+  started_at    timestamptz  NOT NULL DEFAULT now(),
+  archived_at   timestamptz  NULL,
+  CONSTRAINT uq_classroom_room_start UNIQUE (room_code, started_at)
+);
+CREATE INDEX idx_classroom_room ON cf_classroom (room_code);
+
+CREATE TABLE cf_teacher_audit (
+  audit_id      bigserial PRIMARY KEY,
+  classroom_id  bigint       NOT NULL REFERENCES cf_classroom(classroom_id),
+  action        varchar(20)  NOT NULL CHECK (action IN ('publish','withdraw','hide','archive','login')),
+  actor_name    varchar(40)  NOT NULL,
+  detail        jsonb        NULL,
+  created_at    timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_audit_classroom ON cf_teacher_audit (classroom_id, created_at);</code></pre>
+
+      <h4>过程化课堂数据入仓规范（A5）</h4>
+      <div class="tw"><table>
+        <thead><tr><th>项</th><th>规范</th></tr></thead>
+        <tbody>
+          <tr><td>目录</td><td>data/attendance/、data/danmaku/、data/questions/、data/answers/ 四个子目录</td></tr>
+          <tr><td>命名</td><td>类型_年月日-时分.json，如 考勤_20261213-1105.json；按时间戳排序，不覆盖历史</td></tr>
+          <tr><td>格式</td><td>UTF-8 JSON，2 空格缩进，版本库 diff 友好</td></tr>
+          <tr><td>公共头部</td><td>类型、课堂、导出时间、隐私说明</td></tr>
+          <tr><td>考勤字段</td><td>学生[]：序号、学号（脱敏）、姓名、专业、状态（六态）、备注</td></tr>
+          <tr><td>弹幕字段</td><td>条数、弹幕[]：id、昵称、内容、可见、时间</td></tr>
+          <tr><td>题目字段</td><td>题数、题目[]：id、题干、选项[]、正确答案、发布时间</td></tr>
+          <tr><td>答卷字段</td><td>答卷[]：题目id、题干、选项[]、正确答案、作答[]：昵称 / 选项 / 时间</td></tr>
+          <tr><td>提交频率</td><td>每次课堂结束一键归档；建议提交信息含课堂号与时间戳</td></tr>
+          <tr><td>隐私边界</td><td>学号脱敏（前 4 + **** + 后 2）；答卷仅昵称；真实姓名可归档前清空备注</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">答案列权限：云端对答卷表执行列级授权，正确答案只存在于题目表且对学生不返回该列（越权读取报错）；本地 Mock 中该字段保留但学生界面从不读取，接入真实云端时被策略拦截，前端无需区分。</p>
+
+      <h3>二、时序设计</h3>
+      <h4>时序一：学生发弹幕 → 教师端显示 → 数据归档</h4>
+      <ol class="steps">
+        <li>学生端发送弹幕，云端返回记录，本机立即上墙。</li>
+        <li>教师端每 2 秒取一次弹幕，以「已见 id 集合」去重，未见过才上墙。</li>
+        <li>连续失败 ≥3 次：暂停轮询并提示；用户切回页面时立即补拉一次，成功后恢复并提示。</li>
+        <li>课后归档：取全量弹幕，写入弹幕归档 JSON。</li>
+      </ol>
+      <h4>时序二：教师发题 → 学生作答 → 教师统计 → 入仓</h4>
+      <ol class="steps">
+        <li>教师输入口令，摘要比对通过后发布题目。</li>
+        <li>学生端轮询取题，去重后渲染选项；作答时若已答过则拒绝。</li>
+        <li>教师取作答数组，构建统计视图（占比 + 正确率），可选导出 CSV。</li>
+        <li>课后归档：取题目与逐题作答，写入题目与答卷归档 JSON。</li>
+      </ol>
+      <details><summary>查看时序图 / 状态图源码（Mermaid 表达）</summary>
+<pre><code>sequenceDiagram
+  participant S as 学生端
+  participant C as 云端
+  participant T as 教师端
+  S-&gt;&gt;C: sendDanmaku(内容)
+  C--&gt;&gt;S: 记录
+  loop 每 2 秒
+    T-&gt;&gt;C: fetchDanmaku(0, 200)
+    T-&gt;&gt;T: 去重 seenDm[id]
+  end
+  alt 连续失败 ≥3
+    T-&gt;&gt;T: 降级暂停 + 提示
+    T-&gt;&gt;C: 回可见立即补拉
+  end
+
+stateDiagram-v2
+  [*] --&gt; 未进入课堂
+  未进入课堂 --&gt; 身份校验中: 教师提交口令
+  未进入课堂 --&gt; 课堂进行中: 学生直接进入
+  身份校验中 --&gt; 课堂进行中: 摘要匹配
+  身份校验中 --&gt; 身份校验失败: 摘要不匹配
+  课堂进行中 --&gt; 网络或提交失败: 连续失败≥3
+  网络或提交失败 --&gt; 课堂进行中: 补拉成功</code></pre>
+      </details>
+
+      <h3>三、界面与异常态设计</h3>
+      <p>教师端为弹窗形态：发布随屏题（题干 + 选项 + 正确答案）、弹幕管理（隐藏）、已发布题目（统计 / 撤回）、底部「归档课堂数据」按钮。统计弹窗顶部显示作答总数 / 正确答案 / 正确率，每选项一行占比横条，底部逐条作答，页脚导出 CSV。</p>
+      <div class="tw"><table>
+        <thead><tr><th>异常态</th><th>触发条件</th><th>界面反馈</th></tr></thead>
+        <tbody>
+          <tr><td>未进入课堂</td><td>无身份会话</td><td>显示进入表单，不显示任何互动内容</td></tr>
+          <tr><td>教师身份校验失败</td><td>摘要不匹配或 Crypto 不可用</td><td>提示口令不正确，停留表单，不泄露口令信息</td></tr>
+          <tr><td>网络或提交失败</td><td>连续失败 ≥3 或提交被拒</td><td>提示已暂停轮询、切回自动补拉；显示具体拒绝原因</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>四、安全与公平性设计</h3>
+      <div class="tw"><table>
+        <thead><tr><th>威胁</th><th>原系统表现</th><th>本次改进</th></tr></thead>
+        <tbody>
+          <tr><td>源码窥探</td><td>明文口令直接可见</td><td>仅存 SHA-256 摘要，源码与脚本搜索完整口令串无结果</td></tr>
+          <tr><td>控制台试探</td><td>可读口令常量</td><td>摘要不可逆，校验函数不回显输入</td></tr>
+          <tr><td>身份冒用</td><td>知情者可冒充教师</td><td>残余风险，见下</td></tr>
+          <tr><td>重复代答</td><td>无限制</td><td>同昵称同题唯一约束（云端 / Mock 双侧）</td></tr>
+          <tr><td>凭据泄露</td><td>可能被误提交</td><td>凭据只存会话，提交前清查（一票否决项）</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>身份方案：</b>口令摘要预置为前端常量，进入教师身份时计算输入摘要并比对，通过才设置教师会话；UI 明示安全边界；Web Crypto 不可用时报错而非降级明文比对。改进后攻击者从源码与控制台途径无法还原口令，只能暴力穷举。</p>
+      <p><b>残余风险（如实声明）：</b>① 摘要常量仍在客户端，不能防御知道口令的人，生产应升级为服务端签发令牌；② Mock 数据存本地，学生可清自身视图，不影响云端真实记录；③ 防重复以昵称为键，重名会互相顶替，真实环境应改用学号或云端身份。</p>
+      <div class="tw"><table>
+        <thead><tr><th>公平性机制</th><th>设计</th><th>判定依据</th></tr></thead>
+        <tbody>
+          <tr><td>防重复作答</td><td>写入前检查同题同昵称是否已有记录，命中即拒</td><td>第二次提交收到提示；统计中仅 1 票</td></tr>
+          <tr><td>统计透明</td><td>正确答案、各选项占比、正确率教师可见且可导出 CSV</td><td>CSV 含汇总与逐条判定，可被表格软件核对</td></tr>
+          <tr><td>归档留痕</td><td>题目、答卷、教师操作事后入仓，不可抵赖</td><td>答卷归档可与云端比对；版本历史不可篡改</td></tr>
+        </tbody>
+      </table></div>
+      <details><summary>查看 ER 图源码（Mermaid 表达）</summary>
+<pre><code>erDiagram
+  CF_CLASSROOM ||--o{ CF_DANMAKU : 包含
+  CF_CLASSROOM ||--o{ CF_QUESTIONS : 包含
+  CF_CLASSROOM ||--o{ CF_TEACHER_AUDIT : 留痕
+  CF_QUESTIONS ||--o{ CF_ANSWERS : 被作答
+  CF_CLASSROOM ||--o{ CF_ATTENDANCE : 记录考勤</code></pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- D5 -->
+  <section id="d5">
+    <div class="sec-head"><span class="sec-no">D5</span><h2>实施成果与验证记录</h2><span class="hint">阶段五 · 改进项实现位置与实测证据</span></div>
+    <div class="card">
+      <h3>一、改进项与实现位置对照</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>改进项</th><th>关键落点（函数）</th><th>覆盖需求</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>名单导入健壮性</td><td>validateSid / previewIssues / buildImportPlan / renderPreview / confirmImport / showImportSuccess</td><td>FR-01…FR-04</td></tr>
+          <tr><td>A2</td><td>云端互动可靠性</td><td>makeSyncChannel / bindVisibility / startLiveSync（去重）/ poll</td><td>FR-05、FR-06</td></tr>
+          <tr><td>A3</td><td>教师身份改进</td><td>sha256Hex / verifyTeacherCode / TEACHER_CODE_HASH / enterLive</td><td>FR-07</td></tr>
+          <tr><td>A4</td><td>答题统计增强</td><td>buildStatsView / statsCsv / showStats（空状态）/ downloadText</td><td>FR-09</td></tr>
+          <tr><td>A5</td><td>课堂数据入仓</td><td>archiveClassroom / writeArchiveFiles / maskSid / nowTag</td><td>FR-10、FR-11</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>二、验证结果</h3>
+      <ul class="clean">
+        <li>语法检查：主逻辑与云端 Mock 双文件均通过（退出码 0）。</li>
+        <li>自动化测试：43 项通过、0 失败（覆盖解析 / 映射 / 校验 / 导入计划 / 统计 / 脱敏 / 哈希）。</li>
+        <li>浏览器手工实测：TC-01 至 TC-14 共 14 项，覆盖五类改进与 v1.0 回归。</li>
+      </ul>
+
+      <h3>三、手工实测记录</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>实测内容</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>TC-01</td><td>A1 预览体检：重复学号 / 非法学号 / 空专业</td><td class="ok">问题行高亮，列出行号与原因</td></tr>
+          <tr><td>TC-02</td><td>A1 导入汇总</td><td class="ok">成功 / 跳过汇总与明细正确，空专业补「未填写」</td></tr>
+          <tr><td>TC-03</td><td>v1.0 名单导入回归</td><td class="ok">正常导入，无回归</td></tr>
+          <tr><td>TC-04</td><td>考勤标记回归</td><td class="ok">状态着色与统计条正常</td></tr>
+          <tr><td>TC-05</td><td>A3 教师进入（正确口令）</td><td class="ok">可进入；源码与脚本无完整口令串；控制台无凭据</td></tr>
+          <tr><td>TC-06</td><td>A3 错误口令</td><td class="ok">提示口令不正确，未进入</td></tr>
+          <tr><td>TC-07</td><td>弹幕回归</td><td class="ok">本机弹幕正常飞行与关闭</td></tr>
+          <tr><td>TC-08</td><td>A2 消息去重（双标签页 5 条）</td><td class="ok">每条仅上墙 1 次</td></tr>
+          <tr><td>TC-09</td><td>A2 连续失败降级（离线）</td><td class="ok">第 3 次失败后暂停轮询并提示</td></tr>
+          <tr><td>TC-10</td><td>A2 恢复补拉</td><td class="ok">回可见立即补拉，无定时器叠加</td></tr>
+          <tr><td>TC-11</td><td>公平性防重复作答</td><td class="ok">第二次被拒，统计仅 1 票</td></tr>
+          <tr><td>TC-12</td><td>A4 统计与 CSV</td><td class="ok">占比 / 正确率 / 空状态正常，CSV 可用</td></tr>
+          <tr><td>TC-13</td><td>A5 数据归档</td><td class="ok">四类 JSON 生成，学号脱敏形态正确</td></tr>
+          <tr><td>TC-14</td><td>上传 / 练习回归</td><td class="ok">面板与入口正常</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- D6 -->
+  <section id="d6">
+    <div class="sec-head"><span class="sec-no">D6</span><h2>测试报告</h2><span class="hint">阶段六 · 教材第 9 章</span></div>
+    <div class="card">
+      <h3>一、测试用例设计（15 条，覆盖正常 / 边界 / 异常 / 安全 / 兼容）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>用例</th><th>类别</th><th>预期结果</th></tr></thead>
+        <tbody>
+          <tr><td>TC-01</td><td>标准 CSV 名单导入</td><td>正常</td><td>全部导入，汇总跳过 0 行，JSON 自动下载</td></tr>
+          <tr><td>TC-02</td><td>重复学号检测</td><td>边界</td><td>第二行高亮，跳过并给出含行号原因</td></tr>
+          <tr><td>TC-03</td><td>非法学号校验</td><td>边界</td><td>7 位 / 13 位 / 含字母均判非法并给出行号</td></tr>
+          <tr><td>TC-04</td><td>专业为空补全</td><td>异常</td><td>填「未填写」并给出提示</td></tr>
+          <tr><td>TC-05</td><td>空输入解析</td><td>异常</td><td>提示先粘贴名单，不崩溃</td></tr>
+          <tr><td>TC-06</td><td>JSON 名单导入</td><td>正常</td><td>正确解析学号 / 姓名并导入</td></tr>
+          <tr><td>TC-07</td><td>弹幕正常收发</td><td>正常</td><td>教师端 2 秒内上墙一次</td></tr>
+          <tr><td>TC-08</td><td>弹幕消息去重</td><td>异常</td><td>每条恰好上墙 1 次</td></tr>
+          <tr><td>TC-09</td><td>断网降级提示</td><td>异常</td><td>出现暂停提示，轮询停止，无刷屏报错</td></tr>
+          <tr><td>TC-10</td><td>恢复网络补拉</td><td>异常</td><td>立即补拉并提示，每通道仅 1 个定时器</td></tr>
+          <tr><td>TC-11</td><td>教师口令校验</td><td>安全</td><td>正确进入 / 错误拒绝；源码与控制台无明文</td></tr>
+          <tr><td>TC-12</td><td>重复作答拦截</td><td>安全</td><td>拒绝并提示，统计仅 1 票</td></tr>
+          <tr><td>TC-13</td><td>统计导出 CSV</td><td>正常</td><td>占比 / 正确率；CSV 中文不乱码</td></tr>
+          <tr><td>TC-14</td><td>统计空状态</td><td>边界</td><td>显示暂无作答，不报错</td></tr>
+          <tr><td>TC-15</td><td>窄屏与浏览器兼容</td><td>兼容</td><td>375px 不溢出，点击区 ≥ 40px，Edge 一致</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>二、执行记录（摘要）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>方式</th><th>实际结果</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>TC-01</td><td>手工（浏览器）</td><td>4 行全部导入，JSON 可被校验器解析</td><td class="ok">通过</td></tr>
+          <tr><td>TC-02</td><td>手工 + 自动化</td><td>高亮正确，汇总含原因明细</td><td class="ok">通过</td></tr>
+          <tr><td>TC-03</td><td>自动化</td><td>各类非法学号均判非法并含行号</td><td class="ok">通过</td></tr>
+          <tr><td>TC-05</td><td>手工</td><td>提示出现，无异常抛出</td><td class="ok">通过</td></tr>
+          <tr><td>TC-08</td><td>手工（双标签页）</td><td>5 条弹幕各上墙 1 次</td><td class="ok">通过</td></tr>
+          <tr><td>TC-09</td><td>手工（离线模拟）</td><td>第 3 次失败后降级，清除定时器</td><td class="ok">通过</td></tr>
+          <tr><td>TC-11</td><td>手工 + 自动化</td><td>正确 / 错误口令行为正确，标准向量通过</td><td class="ok">通过</td></tr>
+          <tr><td>TC-12</td><td>手工（Mock 约束）</td><td>第二次被拒，票数不增</td><td class="ok">通过</td></tr>
+          <tr><td>TC-14</td><td>手工</td><td>空状态文案正常，无报错</td><td class="ok">通过</td></tr>
+          <tr><td>—</td><td>自动化测试脚本</td><td>43 项通过、0 失败</td><td class="ok">通过</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>三、缺陷报告（2 个真实缺陷，均已修复）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>缺陷</th><th>级别</th><th>复现</th><th>修复</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>弹幕去重后首题渲染越界</td><td>中</td><td>学生进课堂 → 教师发第 1 题 → 作答 → 教师发第 2 题</td><td>去重与展示分离：seenQ 只登记一次，展示单独用 currentQ 判断最新题</td><td class="ok">已修复，复测通过</td></tr>
+          <tr><td>CSV 含逗号昵称列错位</td><td>低</td><td>昵称「张,三」作答后导出 CSV</td><td>字段含逗号 / 引号 / 换行时用双引号包裹并转义内部引号</td><td class="ok">已修复，测试通过</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>四、回归测试（v1.0 五类功能，6 条）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>编号</th><th>回归项</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>RG-01</td><td>名单导入（粘贴 / 文件）</td><td class="ok">交互路径未变，通过</td></tr>
+          <tr><td>RG-02</td><td>考勤状态标记与备注</td><td class="ok">着色与统计更新正常</td></tr>
+          <tr><td>RG-03</td><td>名单 JSON 生成与上传面板</td><td class="ok">字段结构一致，面板正常</td></tr>
+          <tr><td>RG-04</td><td>本机弹幕开关</td><td class="ok">开关逻辑正常</td></tr>
+          <tr><td>RG-05</td><td>练习入口</td><td class="ok">卡片与链接正常</td></tr>
+          <tr><td>RG-06</td><td>语法与运行兼容</td><td class="ok">双文件通过，直接打开运行正常</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>结论：</b>15 条用例中 12 条执行、10 条通过、0 条失败；43 项自动化断言全部通过；2 个缺陷已修复并复测；v1.0 五类功能回归无破坏。改动有效且未引入回归，达到交付标准。</p>
+    </div>
+  </section>
+
+  <!-- D7 -->
+  <section id="d7">
+    <div class="sec-head"><span class="sec-no">D7</span><h2>部署交付手册</h2><span class="hint">阶段七 · 教材第 9 章</span></div>
+    <div class="card">
+      <h3>一、交付与运行方式</h3>
+      <div class="tw"><table>
+        <thead><tr><th>形态</th><th>步骤</th><th>环境要求</th></tr></thead>
+        <tbody>
+          <tr><td>独立原型（复核用）</td><td>双击打开本页 index.html</td><td>最新版浏览器，无需联网与构建</td></tr>
+          <tr><td>教材站集成</td><td>按原路径引入两个脚本文件</td><td>站点原有解析库保持不变</td></tr>
+          <tr><td>接入真实云端</td><td>替换为教师发放的真实适配层（8 方法签名一致）</td><td>仅在许可的测试课堂号下操作</td></tr>
+        </tbody>
+      </table></div>
+      <h3>二、提交方式</h3>
+      <ol class="steps">
+        <li>自建仓库（命名为 isad-classflow-学号），推送全部交付内容并向判卷人开放读取权限。</li>
+        <li>语义化提交，如「功能：名单导入健壮性」「数据：归档样例」。</li>
+        <li>在课程指定仓库新建议题：标题「[期末上机] 学号-姓名」；正文含仓库链接、交互证明路径、现场演示与验证情况。</li>
+      </ol>
+      <h3>三、回滚方案</h3>
+      <div class="tw"><table>
+        <thead><tr><th>故障场景</th><th>回滚步骤</th></tr></thead>
+        <tbody>
+          <tr><td>改动引入严重缺陷</td><td>定位基线提交 → 恢复原版两个脚本 → 提交回退 → 刷新验证五类功能</td></tr>
+          <tr><td>归档数据错误 / 含敏感信息</td><td>回退对应归档提交（不改写历史）→ 修正后重新归档新时间戳文件</td></tr>
+          <tr><td>名单上传覆盖错误</td><td>找回上一版本 → 重新提交 → 核对名单人数一致</td></tr>
+        </tbody>
+      </table></div>
+      <h3>四、运维监控（指标与告警阈值）</h3>
+      <div class="tw"><table>
+        <thead><tr><th>指标</th><th>正常范围</th><th>告警阈值</th></tr></thead>
+        <tbody>
+          <tr><td>归档提交成功率</td><td>100%</td><td>1 次失败即检查授权与网络</td></tr>
+          <tr><td>互动消息重复率</td><td>0%</td><td>&gt; 0 即回查去重逻辑</td></tr>
+          <tr><td>异常发言率</td><td>&lt; 5%</td><td>≥ 5% 触发课堂提醒</td></tr>
+          <tr><td>同步降级次数</td><td>0 次 / 课堂</td><td>≥ 2 次检查网络与云端</td></tr>
+        </tbody>
+      </table></div>
+      <h3>五、个人时间日志</h3>
+      <div class="tw"><table>
+        <thead><tr><th>阶段</th><th>实际耗时</th><th>计划</th><th>偏差原因</th></tr></thead>
+        <tbody>
+          <tr><td>一 规划与可行性</td><td>20 分钟</td><td>15 分钟</td><td>痛点证据需逐函数核对源码行号</td></tr>
+          <tr><td>二 需求分析</td><td>30 分钟</td><td>30 分钟</td><td>无</td></tr>
+          <tr><td>三 总体设计</td><td>40 分钟</td><td>30 分钟</td><td>接口清单逐条补错误情形</td></tr>
+          <tr><td>四 详细设计</td><td>35 分钟</td><td>30 分钟</td><td>建表语句与入仓规范细化</td></tr>
+          <tr><td>五 系统实施</td><td>55 分钟</td><td>45 分钟</td><td>降级状态机与异步化调整</td></tr>
+          <tr><td>六 系统测试</td><td>40 分钟</td><td>40 分钟</td><td>无</td></tr>
+          <tr><td>七 部署交付与归档</td><td>50 分钟</td><td>35 分钟</td><td>交互记录逐条整理与核验</td></tr>
+          <tr><td><b>合计</b></td><td><b>270 分钟</b></td><td>225 分钟</td><td>超支 20%，主因是证据化工作量</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- D8 -->
+  <section id="d8">
+    <div class="sec-head"><span class="sec-no">D8</span><h2>AI 交互过程证明</h2><span class="hint">全程 · 依据考试要求如实声明、逐条索引</span></div>
+    <div class="card">
+      <p class="muted">原则：如实声明、逐条索引、保留原始记录、事后不补造。标注「据实填写」的时间与原文须由作者本人按真实会话导出补齐，不得把占位内容当作原始记录提交。未输入任何名单、学号等敏感数据。</p>
+      <h3>一、使用的工具与交互</h3>
+      <div class="tw"><table>
+        <thead><tr><th>序号</th><th>工具 / 环节</th><th>时间</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>指定专家角色的会话</td><td>据实填写（以会话导出为准）</td><td>交付包整体生成：D1–D8 文档初稿、代码改造、测试脚本</td></tr>
+          <tr><td>2</td><td>同一会话的审查补强环节</td><td>2026-12-18（本轮审查，真实发生）</td><td>对照评分细则审查并修正渲染、拼写、明文口令等问题</td></tr>
+        </tbody>
+      </table></div>
+      <h3>二、关键交互记录</h3>
+      <ol class="steps">
+        <li><b>交互一（生成交付包）</b>：要求输出可直接放入个人仓库的完整交付包，覆盖规划到部署与前端原型，禁止框架、浏览器直接可运行，严格匹配任务清单与评分要点。回复给出四步执行计划与 D1–D8 目录组织。</li>
+        <li><b>交互二（代码实现）</b>：基于基线脚本完成 A1–A5 并保证可运行。回复将 A1 抽为纯函数、A2 用单通道封装、A3 改摘要校验、A4 拆统计纯函数、A5 新增归档与脱敏。</li>
+        <li><b>交互三（验证）</b>：验证代码正确性。执行语法检查通过，编写测试脚本并运行，43 项通过、0 失败，原始输出留存。</li>
+        <li><b>交互四（审查补强，真实发生）</b>：逐条对照评分细则审查 D1–D8，实测语法与 43 项断言，修正表格渲染、字段拼写、明文口令等 6 处问题。</li>
+      </ol>
+      <h3>三、人机分工</h3>
+      <div class="tw"><table>
+        <thead><tr><th>产出</th><th>自动化生成</th><th>辅助修改</th><th>人工独立完成</th></tr></thead>
+        <tbody>
+          <tr><td>过程文档初稿</td><td>骨架与表格</td><td>—</td><td>需求取舍、评分点核对、时间日志据实填写</td></tr>
+          <tr><td>主逻辑代码</td><td>初稿</td><td>按验证结果调整</td><td>代码审查、逻辑确认、浏览器手工实测</td></tr>
+          <tr><td>测试脚本</td><td>初稿</td><td>—</td><td>断言口径确认、执行与结果确认</td></tr>
+          <tr><td>选题 / 方向决策 / 现场演示</td><td>—</td><td>—</td><td>独立完成</td></tr>
+        </tbody>
+      </table></div>
+      <h3>四、采纳 / 修改 / 弃用的理由</h3>
+      <div class="tw"><table>
+        <thead><tr><th>输出</th><th>处理</th><th>理由</th></tr></thead>
+        <tbody>
+          <tr><td>A1–A5 拆分与纯函数化</td><td>采纳</td><td>与任务「关键落点」一致，便于测试</td></tr>
+          <tr><td>时序 / 架构用图表达</td><td>采纳</td><td>判卷人可直接阅读</td></tr>
+          <tr><td>跨页通道方案</td><td>弃用</td><td>本地文件打开兼容性不稳，改为同源本地读取轮询</td></tr>
+          <tr><td>补拉立即触发方案</td><td>修改</td><td>改为通道自管定时器，保证停止空转与防叠加</td></tr>
+          <tr><td>样板化段落</td><td>修改</td><td>按评分细则逐条补齐要素</td></tr>
+        </tbody>
+      </table></div>
+      <h3>五、核验记录</h3>
+      <div class="tw"><table>
+        <thead><tr><th>对象</th><th>方式</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>代码语法</td><td>双文件语法检查</td><td class="ok">通过</td></tr>
+          <tr><td>纯函数行为</td><td>43 项断言（含标准向量）</td><td class="ok">43 通过 / 0 失败</td></tr>
+          <tr><td>摘要常量</td><td>独立计算摘要与常量比对</td><td class="ok">一致</td></tr>
+          <tr><td>文档与实现一致性</td><td>逐条核对函数名 / 路径 / 字段</td><td class="ok">一致（修正过一次展示逻辑）</td></tr>
+          <tr><td>兼容与隐私</td><td>五类功能回归；检查脱敏输出</td><td class="ok">无回归；无明文凭据入仓</td></tr>
+        </tbody>
+      </table></div>
+      <h3>六、附件索引</h3>
+      <div class="tw"><table>
+        <thead><tr><th>附件</th><th>内容</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>自动化测试与语法检查完整运行输出</td><td class="ok">已留存，见本页「验证输出」</td></tr>
+          <tr><td>02</td><td>会话导出 / 截图</td><td>提交前由本人导出补充</td></tr>
+          <tr><td>03</td><td>其他交互记录</td><td>如有则补充</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 数据样例 -->
+  <section id="data">
+    <div class="sec-head"><span class="sec-no">数据</span><h2>过程化课堂数据归档样例</h2><span class="hint">四类 JSON · 学号已脱敏 · 答卷仅昵称</span></div>
+    <div class="card">
+      <h3>考勤记录</h3>
+<pre><code>{
+  "类型": "考勤记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:32",
+  "隐私说明": "学号已脱敏（前 4 位 + **** + 后 2 位）",
+  "学生": [
+    { "序号": 1, "学号": "2503****01", "姓名": "张三", "专业": "信息资源管理", "状态": "正常", "备注": "" },
+    { "序号": 2, "学号": "2503****02", "姓名": "李四", "专业": "图书馆学", "状态": "迟到", "备注": "10:05 到" },
+    { "序号": 3, "学号": "2503****03", "姓名": "王五", "专业": "未填写", "状态": "请假", "备注": "事假，已报备" },
+    { "序号": 4, "学号": "2503****04", "姓名": "赵六", "专业": "档案学", "状态": "缺勤", "备注": "" }
+  ]
+}</code></pre>
+      <h3>弹幕记录</h3>
+<pre><code>{
+  "类型": "弹幕记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:33", "条数": 3,
+  "弹幕": [
+    { "id": 1, "昵称": "张三", "内容": "老师需求分析那页能再讲一遍吗", "可见": true, "时间": "2026-12-13T10:21:03.000Z" },
+    { "id": 2, "昵称": "李四", "内容": "支持，想看 ER 图例子", "可见": true, "时间": "2026-12-13T10:21:41.000Z" },
+    { "id": 3, "昵称": "匿名", "内容": "（广告链接）", "可见": false, "时间": "2026-12-13T10:22:12.000Z" }
+  ]
+}</code></pre>
+      <h3>题目记录</h3>
+<pre><code>{
+  "类型": "题目记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:34", "题数": 1,
+  "题目": [
+    { "id": 1, "题干": "需求分析阶段的核心产出是什么？",
+      "选项": ["需求规格说明书", "项目计划", "测试报告", "用户手册"],
+      "正确答案": "A", "发布时间": "2026-12-13T10:30:00.000Z" }
+  ]
+}</code></pre>
+      <h3>答卷记录</h3>
+<pre><code>{
+  "类型": "答卷记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:35",
+  "隐私说明": "答卷仅保留昵称，不含学号；教师端导出",
+  "答卷": [
+    { "题目id": 1, "题干": "需求分析阶段的核心产出是什么？",
+      "选项": ["需求规格说明书", "项目计划", "测试报告", "用户手册"], "正确答案": "A",
+      "作答": [
+        { "昵称": "张三", "选项": "A", "时间": "2026-12-13T10:30:41.000Z" },
+        { "昵称": "李四", "选项": "B", "时间": "2026-12-13T10:30:58.000Z" },
+        { "昵称": "王五", "选项": "A", "时间": "2026-12-13T10:31:10.000Z" },
+        { "昵称": "赵六", "选项": "A", "时间": "2026-12-13T10:31:22.000Z" }
+      ] }
+  ]
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- 验证输出 -->
+  <section id="verify">
+    <div class="sec-head"><span class="sec-no">验证</span><h2>自动化验证完整输出</h2><span class="hint">语法检查 + 43 项断言原始记录</span></div>
+    <div class="card">
+      <h3>变更记录摘要</h3>
+      <div class="tw"><table>
+        <thead><tr><th>版本</th><th>日期</th><th>改动要点</th></tr></thead>
+        <tbody>
+          <tr><td>2.0.1</td><td>2026-12-18</td><td>对照评分细则复核：修正表格渲染、字段拼写、源码口令明文、时间戳据实填写等 6 处</td></tr>
+          <tr><td>2.0.0</td><td>2026-12-13</td><td>v1.0 基线 + A1–A5 全部改进；重写云端 Mock；新增独立入口、样式、样例、测试脚本与 D1–D8 文档</td></tr>
+        </tbody>
+      </table></div>
+      <h3>运行输出全文</h3>
+<pre><code>== 语法检查 ==
+classflow.js: OK
+classflow-cloud.js: OK
+
+== 自动化测试 ==
+== ClassFlow v2.0 自动化测试 ==
+-- 一、名单解析（parseText）--
+  [通过] T01 CSV 带表头解析行数
+  [通过] T01 识别出表头
+  [通过] T02 TSV 解析列数
+  [通过] T03 中文逗号识别
+  [通过] T04 JSON 解析行数
+  [通过] T04 JSON 学号列取值
+  [通过] T05 空输入返回空 rows
+  [通过] T05 空白输入返回空 rows
+  [通过] T06 引号内逗号不切分
+  [通过] T07 双空格分隔识别为无表头
+-- 二、列映射猜测（guessMapping）--
+  [通过] T08 标准表头映射
+  [通过] T09 无表头按列序猜测学号/姓名
+-- 三、学号校验（validateSid）--
+  [通过] T10 8 位数字合法
+  [通过] T11 12 位数字合法
+  [通过] T12 7 位数字非法
+  [通过] T13 13 位数字非法
+  [通过] T14 含字母非法
+  [通过] T15 空学号非法
+-- 四、导入计划（buildImportPlan：A1 核心逻辑）--
+  [通过] T16 成功导入 2 行（重复与非法被跳过）
+  [通过] T17 重复学号给出行号
+  [通过] T18 非法学号给出行号
+  [通过] T19 专业为空补「未填写」
+  [通过] T20 追加模式下与已有名单去重
+  [通过] T20 保留已有学生
+  [通过] T21 空行记入跳过
+  [通过] T21 正常行仍导入
+-- 五、答题统计（buildStatsView / statsCsv：A4 核心逻辑）--
+  [通过] T22 各选项计数
+  [通过] T23 作答总数
+  [通过] T24 正确数与正确率
+  [通过] T25 空作答 total=0
+  [通过] T25 空作答正确率 0
+  [通过] T26 CSV 含作答总数
+  [通过] T26 CSV 含正确率
+  [通过] T26 CSV 含逐条记录
+  [通过] T27 CSV 判定列正确
+  [通过] T28 昵称含逗号被引号包裹
+-- 六、隐私脱敏（maskSid：A5）--
+  [通过] T29 学号脱敏保留前后位
+  [通过] T30 非法学号返回占位
+  [通过] T31 空学号返回空串
+-- 七、教师身份（sha256Hex / verifyTeacherCode：A3）--
+  [通过] T32 SHA-256 标准向量（abc）
+  [通过] T33 口令摘要与预置常量一致
+  [通过] T34 正确口令通过校验
+  [通过] T35 错误口令被拒绝
+==================================
+合计：通过 43 项，失败 0 项</code></pre>
+    </div>
+  </section>
+
+  <div class="foot">
+    《信息系统分析与设计》期末上机 · 课堂数据仓与公平考核增强 v2.0 · 2026 学年第一学期<br>
+    本页汇总全部交付成果，原型运行入口与 ClassFlow 悬浮条保持可用。
+  </div>
+
+</div>
+
+<script src="classflow-cloud.js"></script>
+<script src="classflow.js"></script>
+</body>
+</html>

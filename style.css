@@ -1,0 +1,228 @@
+/* ===========================================================
+   ClassFlow v2.0 原型样式（独立运行版）
+   包含：页面骨架 + 悬浮条 / 弹窗 / 弹幕 / 表格 / 统计条等 ClassFlow 组件
+   =========================================================== */
+:root {
+  --cf-c1: #4f6ef7;
+  --cf-c1-dark: #3b55d9;
+  --cf-bg: #f5f7fb;
+  --cf-card: #ffffff;
+  --cf-text: #1f2533;
+  --cf-sub: #6b7280;
+  --cf-line: #e3e8f0;
+  --cf-warn-bg: #fff7e0;
+  --cf-warn-text: #9a6b00;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  line-height: 1.6;
+}
+
+/* ---------------- 页面骨架 ---------------- */
+.page { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+.page h1 { font-size: 26px; margin: 0 0 8px; }
+.page .lead { color: var(--cf-sub); margin-top: 0; }
+.card {
+  background: var(--cf-card);
+  border: 1px solid var(--cf-line);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.card h2 { font-size: 18px; margin-top: 4px; }
+.card table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.card th, .card td { border: 1px solid var(--cf-line); padding: 8px 10px; text-align: left; }
+.card th { background: #f0f3fa; }
+.foot { color: var(--cf-sub); font-size: 13px; text-align: center; }
+
+/* ---------------- 悬浮条 ---------------- */
+.cf-dock {
+  position: fixed; right: 18px; bottom: 18px; z-index: 9990;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.cf-tools {
+  display: flex; gap: 8px;
+  background: var(--cf-card); border: 1px solid var(--cf-line);
+  border-radius: 14px; padding: 8px;
+  box-shadow: 0 8px 24px rgba(31, 37, 51, .12);
+}
+.cf-tool {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 52px; min-height: 52px; padding: 6px 8px;
+  border: 0; background: transparent; border-radius: 10px;
+  font: inherit; font-size: 12px; color: var(--cf-text); cursor: pointer;
+}
+.cf-tool:hover { background: #eef1fb; }
+.cf-tool.on { background: var(--cf-c1); color: #fff; }
+.cf-ico {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--cf-c1); color: #fff; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cf-tool.on .cf-ico { background: #fff; color: var(--cf-c1); }
+.cf-toggle {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border: 0; border-radius: 999px;
+  background: var(--cf-c1); color: #fff; font: inherit; font-size: 14px;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(79, 110, 247, .35);
+}
+.cf-toggle:hover { background: var(--cf-c1-dark); }
+.cf-mark {
+  width: 22px; height: 22px; border-radius: 6px; background: rgba(255,255,255,.25);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+}
+.cf-arrow { transition: transform .2s; }
+.cf-dock.open .cf-arrow { transform: rotate(90deg); }
+
+/* ---------------- 弹窗 ---------------- */
+.cf-modal {
+  position: fixed; inset: 0; z-index: 9991;
+  background: rgba(20, 24, 34, .45);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.cf-modal[hidden] { display: none; }
+.cf-modal-card {
+  width: min(720px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
+  background: var(--cf-card); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,.25);
+}
+.cf-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--cf-line);
+}
+.cf-modal-title { margin: 0; font-size: 17px; }
+.cf-modal-close {
+  border: 0; background: transparent; font-size: 22px; line-height: 1;
+  color: var(--cf-sub); cursor: pointer; padding: 4px 8px;
+}
+.cf-modal-body { padding: 16px 20px; overflow: auto; }
+.cf-modal-foot {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+  padding: 12px 20px; border-top: 1px solid var(--cf-line);
+}
+body.cf-lock { overflow: hidden; }
+
+.cf-field { display: block; margin: 10px 0; }
+.cf-field > span { display: block; font-size: 13px; color: var(--cf-sub); margin-bottom: 4px; }
+.cf-field input, .cf-field select, .cf-field textarea {
+  width: 100%; padding: 9px 12px; font: inherit; color: var(--cf-text);
+  border: 1px solid var(--cf-line); border-radius: 8px; background: #fff;
+}
+.cf-field textarea { resize: vertical; }
+.cf-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-right: 12px; }
+.cf-sub { font-size: 13px; color: var(--cf-sub); margin: 8px 0; }
+.cf-sub code { background: #f0f3fa; border-radius: 4px; padding: 1px 5px; }
+.cf-ok { background: #eefbf1; border: 1px solid #bfe8cb; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+.cf-empty { color: var(--cf-sub); text-align: center; padding: 24px 0; }
+.cf-warn-text { color: var(--cf-warn-text); }
+.cf-h4 { font-size: 14px; margin: 16px 0 8px; }
+
+.cf-btn {
+  padding: 8px 16px; font: inherit; font-size: 14px;
+  border: 1px solid var(--cf-c1); border-radius: 8px;
+  background: var(--cf-c1); color: #fff; cursor: pointer;
+}
+.cf-btn:hover { background: var(--cf-c1-dark); }
+.cf-btn.ghost { background: #fff; color: var(--cf-c1); }
+.cf-btn.ghost:hover { background: #eef1fb; }
+.cf-btn.danger { border-color: #e5484d; background: #e5484d; }
+.cf-btn.danger:hover { background: #c93a3f; }
+
+/* ---------------- 表格 ---------------- */
+.cf-table-scroll { overflow: auto; max-height: 340px; border: 1px solid var(--cf-line); border-radius: 8px; }
+.cf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cf-table th, .cf-table td { border-bottom: 1px solid var(--cf-line); padding: 7px 10px; text-align: left; white-space: nowrap; }
+.cf-table thead th { background: #f0f3fa; position: sticky; top: 0; }
+.cf-row-warn td { background: var(--cf-warn-bg); }
+.cf-issue { color: var(--cf-warn-text); font-size: 12px; }
+.cf-json-preview {
+  background: #f0f3fa; border-radius: 8px; padding: 10px 14px;
+  font-size: 12px; overflow: auto; max-height: 200px; white-space: pre;
+}
+
+.cf-toolbar { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.cf-search { flex: 1; min-width: 160px; padding: 8px 12px; font: inherit; border: 1px solid var(--cf-line); border-radius: 8px; }
+.cf-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cf-chip {
+  padding: 5px 12px; font: inherit; font-size: 13px;
+  border: 1px solid var(--cf-line); border-radius: 999px; background: #fff; cursor: pointer;
+}
+.cf-chip.on { background: var(--cf-c1); border-color: var(--cf-c1); color: #fff; }
+.cf-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.cf-stat { background: #f0f3fa; border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+.cf-status, .cf-remark { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--cf-line); border-radius: 6px; }
+
+/* ---------------- 互动面板 ---------------- */
+.cf-live-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+.cf-badge {
+  background: #eef1fb; color: var(--cf-c1); border-radius: 999px;
+  font-size: 12px; padding: 3px 10px;
+}
+.cf-badge.teacher { background: var(--cf-c1); color: #fff; }
+.cf-live-list { border: 1px solid var(--cf-line); border-radius: 8px; padding: 8px; max-height: 200px; overflow: auto; }
+.cf-dm-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 4px; border-bottom: 1px dashed var(--cf-line); font-size: 13px; }
+.cf-dm-nick { color: var(--cf-c1); min-width: 64px; font-weight: 600; }
+.cf-dm-text { flex: 1; word-break: break-all; }
+.cf-dm-hide { border: 0; background: transparent; color: var(--cf-sub); cursor: pointer; font-size: 12px; }
+.cf-dm-hidden { color: var(--cf-sub); font-size: 12px; }
+.cf-q-row { padding: 8px 4px; border-bottom: 1px dashed var(--cf-line); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cf-q-card { border: 1px solid var(--cf-line); border-radius: 8px; padding: 12px; }
+.cf-q-stem { font-weight: 600; margin-bottom: 10px; }
+.cf-q-opt {
+  display: block; width: 100%; margin: 6px 0; padding: 9px 12px; text-align: left;
+  font: inherit; font-size: 14px; border: 1px solid var(--cf-line);
+  border-radius: 8px; background: #fff; cursor: pointer; min-height: 40px;
+}
+.cf-q-opt:hover { border-color: var(--cf-c1); }
+.cf-q-opt.picked { background: var(--cf-c1); border-color: var(--cf-c1); color: #fff; }
+
+/* ---------------- 统计条 ---------------- */
+.cf-stat-block { margin: 8px 0 12px; }
+.cf-stat-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 6px 0; }
+.cf-stat-label { min-width: 180px; }
+.cf-bar { flex: 1; height: 10px; background: #eef1fb; border-radius: 999px; overflow: hidden; }
+.cf-bar-fill { display: block; height: 100%; background: var(--cf-c1); border-radius: 999px; }
+
+/* ---------------- 弹幕层 ---------------- */
+.cf-danmaku {
+  position: fixed; inset: 0; z-index: 9980; pointer-events: none; overflow: hidden;
+}
+.cf-danmaku-item {
+  position: absolute; left: 100%; white-space: nowrap;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(20, 24, 34, .72); color: #fff; font-size: 15px;
+  animation: cf-fly linear forwards;
+}
+@keyframes cf-fly {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100vw - 100%)); }
+}
+
+/* ---------------- Toast ---------------- */
+.cf-toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(10px);
+  z-index: 9995; padding: 10px 18px; border-radius: 10px;
+  background: rgba(20, 24, 34, .9); color: #fff; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: all .25s;
+  max-width: 80vw;
+}
+.cf-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.cf-toast.warn { background: #b45309; }
+
+/* ---------------- 练习卡片 ---------------- */
+.cf-practice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.cf-practice-card {
+  display: block; padding: 12px 14px; border: 1px solid var(--cf-line);
+  border-radius: 10px; text-decoration: none; color: var(--cf-text); background: #fff; font-size: 14px;
+}
+.cf-practice-card b { display: block; color: var(--cf-c1); font-size: 13px; }
+.cf-practice-card:hover { border-color: var(--cf-c1); }
+
+@media (max-width: 480px) {
+  .cf-tools { flex-wrap: wrap; max-width: 90vw; }
+  .cf-stat-label { min-width: 110px; }
+}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据归档样例 · ClassFlow 交付文档</title>
+<style>
+    :root{
+      --p:#4f6ef7; --p-dark:#3b55d9; --ink:#1f2533; --sub:#667085;
+      --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --soft:#f0f3fa;
+      --ok:#12805c; --ok-bg:#e9f8f1; --warn:#9a6b00; --warn-bg:#fff7e0;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top:64px}
+    body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65}
+
+    /* 顶部导航 */
+    .navbar{position:sticky; top:0; z-index:500; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+    .brand{font-weight:800; font-size:15px; color:var(--p); white-space:nowrap}
+    .brand small{color:var(--sub); font-weight:500; margin-left:6px}
+    .nav-links{display:flex; gap:4px; flex-wrap:wrap}
+    .nav-links a{font-size:13px; color:var(--sub); text-decoration:none; padding:4px 9px; border-radius:8px}
+    .nav-links a:hover{background:var(--soft); color:var(--p)}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 20px 90px}
+
+    /* 头图 */
+    .hero{background:linear-gradient(135deg,#4f6ef7,#6d5df6); color:#fff; border-radius:20px; padding:32px 34px; box-shadow:0 16px 40px rgba(79,110,247,.28)}
+    .hero h1{font-size:27px; margin:0 0 8px}
+    .hero p{margin:0; opacity:.92; font-size:14.5px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+    .badge{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 13px; font-size:12.5px}
+
+    /* 章节 */
+    section{margin-top:34px}
+    .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+    .sec-no{font-size:13px; font-weight:800; color:#fff; background:var(--p); border-radius:8px; padding:3px 9px}
+    .sec-head h2{font-size:20px; margin:0}
+    .sec-head .hint{color:var(--sub); font-size:12.5px; margin-left:auto}
+
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin:14px 0; box-shadow:0 2px 8px rgba(31,37,51,.03)}
+    .card h3{font-size:15.5px; margin:2px 0 12px; color:var(--ink)}
+    .card h4{font-size:14px; margin:16px 0 8px; color:var(--p-dark)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+    p{margin:8px 0}
+    .muted{color:var(--sub); font-size:13px}
+    .lead{color:var(--sub)}
+
+    /* 表格 */
+    .tw{overflow:auto; border:1px solid var(--line); border-radius:10px; margin:10px 0}
+    table{border-collapse:collapse; width:100%; font-size:13px}
+    th,td{border-bottom:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+    th{background:var(--soft); font-weight:700; white-space:nowrap; position:sticky; top:0}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbff}
+
+    /* 代码块 */
+    pre{background:#1f2533; color:#e7ebf5; border-radius:10px; padding:14px 16px; overflow:auto; font-size:12.5px; line-height:1.55; margin:10px 0}
+    code{font-family:Consolas,"SF Mono",Menlo,monospace}
+    p code,td code,li code{background:var(--soft); color:var(--p-dark); border-radius:5px; padding:1px 5px; font-size:12px}
+
+    /* 要点卡片 */
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+    .kpi b{display:block; font-size:24px; color:var(--p)}
+    .kpi span{font-size:12.5px; color:var(--sub)}
+    .ok{color:var(--ok); font-weight:700}
+    .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; margin:1px 3px 1px 0}
+    .tag.b{background:#eaf0ff; color:var(--p-dark)}
+    .tag.g{background:var(--ok-bg); color:var(--ok)}
+    .tag.y{background:var(--warn-bg); color:var(--warn)}
+    details{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff}
+    summary{cursor:pointer; font-size:13px; color:var(--p-dark); font-weight:600}
+
+    /* 方框图 */
+    .arch{display:grid; gap:8px; margin:10px 0}
+    .arch .band{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#fbfcff}
+    .arch .band > b{font-size:12px; color:var(--sub)}
+    .nodes{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .node{background:#fff; border:1px solid var(--line); border-left:3px solid var(--p); border-radius:8px; padding:7px 11px; font-size:12.5px}
+    .node small{display:block; color:var(--sub); font-size:11px}
+    .arrow{text-align:center; color:var(--p); font-size:12px; margin:2px 0}
+
+    ol.steps{padding-left:22px} ol.steps li{margin:5px 0}
+    ul.clean{padding-left:20px} ul.clean li{margin:4px 0}
+    .foot{text-align:center; color:var(--sub); font-size:12.5px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+    @media print{.navbar{position:static}.card,section{break-inside:avoid}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-inner">
+    <div class="brand">ClassFlow 交付文档<small>拆分单页版 · 数据归档样例</small></div>
+    <nav class="nav-links"><a href="index.html">综合总览</a><a href="交付00-README与运行说明.html">交付00-README与运行说明</a><a href="交付01-规划与可行性.html">交付01-规划与可行性</a><a href="交付02-需求分析.html">交付02-需求分析</a><a href="交付03-总体设计.html">交付03-总体设计</a><a href="交付04-详细设计.html">交付04-详细设计</a><a href="交付05-实施验证记录.html">交付05-实施验证记录</a><a href="交付06-测试报告.html">交付06-测试报告</a><a href="交付07-部署交付.html">交付07-部署交付</a><a href="交付08-AI交互过程证明.html">交付08-AI交互过程证明</a><a href="交付09-变更记录.html">交付09-变更记录</a><a href="交付10-交付清单.html">交付10-交付清单</a><a href="交付11-自动化验证输出.html">交付11-自动化验证输出</a><a href="交付12-数据归档样例.html">交付12-数据归档样例</a></nav>
+  </div>
+</div>
+<div class="wrap">
+<div class="sec-head"><span class="sec-no">数据</span><h2>过程化课堂数据归档样例</h2><span class="hint">四类 JSON · 学号已脱敏 · 答卷仅昵称</span></div>
+    <div class="card">
+      <h3>考勤记录</h3>
+<pre><code>{
+  "类型": "考勤记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:32",
+  "隐私说明": "学号已脱敏（前 4 位 + **** + 后 2 位）",
+  "学生": [
+    { "序号": 1, "学号": "2503****01", "姓名": "张三", "专业": "信息资源管理", "状态": "正常", "备注": "" },
+    { "序号": 2, "学号": "2503****02", "姓名": "李四", "专业": "图书馆学", "状态": "迟到", "备注": "10:05 到" },
+    { "序号": 3, "学号": "2503****03", "姓名": "王五", "专业": "未填写", "状态": "请假", "备注": "事假，已报备" },
+    { "序号": 4, "学号": "2503****04", "姓名": "赵六", "专业": "档案学", "状态": "缺勤", "备注": "" }
+  ]
+}</code></pre>
+      <h3>弹幕记录</h3>
+<pre><code>{
+  "类型": "弹幕记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:33", "条数": 3,
+  "弹幕": [
+    { "id": 1, "昵称": "张三", "内容": "老师需求分析那页能再讲一遍吗", "可见": true, "时间": "2026-12-13T10:21:03.000Z" },
+    { "id": 2, "昵称": "李四", "内容": "支持，想看 ER 图例子", "可见": true, "时间": "2026-12-13T10:21:41.000Z" },
+    { "id": 3, "昵称": "匿名", "内容": "（广告链接）", "可见": false, "时间": "2026-12-13T10:22:12.000Z" }
+  ]
+}</code></pre>
+      <h3>题目记录</h3>
+<pre><code>{
+  "类型": "题目记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:34", "题数": 1,
+  "题目": [
+    { "id": 1, "题干": "需求分析阶段的核心产出是什么？",
+      "选项": ["需求规格说明书", "项目计划", "测试报告", "用户手册"],
+      "正确答案": "A", "发布时间": "2026-12-13T10:30:00.000Z" }
+  ]
+}</code></pre>
+      <h3>答卷记录</h3>
+<pre><code>{
+  "类型": "答卷记录", "课堂": "ISAD-TEST", "导出时间": "2026/12/13 11:05:35",
+  "隐私说明": "答卷仅保留昵称，不含学号；教师端导出",
+  "答卷": [
+    { "题目id": 1, "题干": "需求分析阶段的核心产出是什么？",
+      "选项": ["需求规格说明书", "项目计划", "测试报告", "用户手册"], "正确答案": "A",
+      "作答": [
+        { "昵称": "张三", "选项": "A", "时间": "2026-12-13T10:30:41.000Z" },
+        { "昵称": "李四", "选项": "B", "时间": "2026-12-13T10:30:58.000Z" },
+        { "昵称": "王五", "选项": "A", "时间": "2026-12-13T10:31:10.000Z" },
+        { "昵称": "赵六", "选项": "A", "时间": "2026-12-13T10:31:22.000Z" }
+      ] }
+  ]
+}</code></pre>
+    </div>
+  <div class="foot">本页为拆分单页版 · 综合总览请点顶部「综合总览」 · 《信息系统分析与设计》期末上机 · 2026 学年第一学期</div>
+</div>
+<script src="classflow-cloud.js"></script>
+<script src="classflow.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自动化验证输出 · ClassFlow 交付文档</title>
+<style>
+    :root{
+      --p:#4f6ef7; --p-dark:#3b55d9; --ink:#1f2533; --sub:#667085;
+      --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --soft:#f0f3fa;
+      --ok:#12805c; --ok-bg:#e9f8f1; --warn:#9a6b00; --warn-bg:#fff7e0;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top:64px}
+    body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.65}
+
+    /* 顶部导航 */
+    .navbar{position:sticky; top:0; z-index:500; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+    .brand{font-weight:800; font-size:15px; color:var(--p); white-space:nowrap}
+    .brand small{color:var(--sub); font-weight:500; margin-left:6px}
+    .nav-links{display:flex; gap:4px; flex-wrap:wrap}
+    .nav-links a{font-size:13px; color:var(--sub); text-decoration:none; padding:4px 9px; border-radius:8px}
+    .nav-links a:hover{background:var(--soft); color:var(--p)}
+
+    .wrap{max-width:1120px; margin:0 auto; padding:26px 20px 90px}
+
+    /* 头图 */
+    .hero{background:linear-gradient(135deg,#4f6ef7,#6d5df6); color:#fff; border-radius:20px; padding:32px 34px; box-shadow:0 16px 40px rgba(79,110,247,.28)}
+    .hero h1{font-size:27px; margin:0 0 8px}
+    .hero p{margin:0; opacity:.92; font-size:14.5px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+    .badge{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 13px; font-size:12.5px}
+
+    /* 章节 */
+    section{margin-top:34px}
+    .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+    .sec-no{font-size:13px; font-weight:800; color:#fff; background:var(--p); border-radius:8px; padding:3px 9px}
+    .sec-head h2{font-size:20px; margin:0}
+    .sec-head .hint{color:var(--sub); font-size:12.5px; margin-left:auto}
+
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin:14px 0; box-shadow:0 2px 8px rgba(31,37,51,.03)}
+    .card h3{font-size:15.5px; margin:2px 0 12px; color:var(--ink)}
+    .card h4{font-size:14px; margin:16px 0 8px; color:var(--p-dark)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+    p{margin:8px 0}
+    .muted{color:var(--sub); font-size:13px}
+    .lead{color:var(--sub)}
+
+    /* 表格 */
+    .tw{overflow:auto; border:1px solid var(--line); border-radius:10px; margin:10px 0}
+    table{border-collapse:collapse; width:100%; font-size:13px}
+    th,td{border-bottom:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+    th{background:var(--soft); font-weight:700; white-space:nowrap; position:sticky; top:0}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbff}
+
+    /* 代码块 */
+    pre{background:#1f2533; color:#e7ebf5; border-radius:10px; padding:14px 16px; overflow:auto; font-size:12.5px; line-height:1.55; margin:10px 0}
+    code{font-family:Consolas,"SF Mono",Menlo,monospace}
+    p code,td code,li code{background:var(--soft); color:var(--p-dark); border-radius:5px; padding:1px 5px; font-size:12px}
+
+    /* 要点卡片 */
+    .kpi{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    @media(max-width:820px){.kpi{grid-template-columns:repeat(2,1fr)}}
+    .kpi div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+    .kpi b{display:block; font-size:24px; color:var(--p)}
+    .kpi span{font-size:12.5px; color:var(--sub)}
+    .ok{color:var(--ok); font-weight:700}
+    .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; margin:1px 3px 1px 0}
+    .tag.b{background:#eaf0ff; color:var(--p-dark)}
+    .tag.g{background:var(--ok-bg); color:var(--ok)}
+    .tag.y{background:var(--warn-bg); color:var(--warn)}
+    details{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff}
+    summary{cursor:pointer; font-size:13px; color:var(--p-dark); font-weight:600}
+
+    /* 方框图 */
+    .arch{display:grid; gap:8px; margin:10px 0}
+    .arch .band{border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#fbfcff}
+    .arch .band > b{font-size:12px; color:var(--sub)}
+    .nodes{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .node{background:#fff; border:1px solid var(--line); border-left:3px solid var(--p); border-radius:8px; padding:7px 11px; font-size:12.5px}
+    .node small{display:block; color:var(--sub); font-size:11px}
+    .arrow{text-align:center; color:var(--p); font-size:12px; margin:2px 0}
+
+    ol.steps{padding-left:22px} ol.steps li{margin:5px 0}
+    ul.clean{padding-left:20px} ul.clean li{margin:4px 0}
+    .foot{text-align:center; color:var(--sub); font-size:12.5px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+    @media print{.navbar{position:static}.card,section{break-inside:avoid}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-inner">
+    <div class="brand">ClassFlow 交付文档<small>拆分单页版 · 自动化验证输出</small></div>
+    <nav class="nav-links"><a href="index.html">综合总览</a><a href="交付00-README与运行说明.html">交付00-README与运行说明</a><a href="交付01-规划与可行性.html">交付01-规划与可行性</a><a href="交付02-需求分析.html">交付02-需求分析</a><a href="交付03-总体设计.html">交付03-总体设计</a><a href="交付04-详细设计.html">交付04-详细设计</a><a href="交付05-实施验证记录.html">交付05-实施验证记录</a><a href="交付06-测试报告.html">交付06-测试报告</a><a href="交付07-部署交付.html">交付07-部署交付</a><a href="交付08-AI交互过程证明.html">交付08-AI交互过程证明</a><a href="交付09-变更记录.html">交付09-变更记录</a><a href="交付10-交付清单.html">交付10-交付清单</a><a href="交付11-自动化验证输出.html">交付11-自动化验证输出</a><a href="交付12-数据归档样例.html">交付12-数据归档样例</a></nav>
+  </div>
+</div>
+<div class="wrap">
+<h3>运行输出全文</h3>
+<pre><code>== 语法检查 ==
+classflow.js: OK
+classflow-cloud.js: OK
+
+== 自动化测试 ==
+== ClassFlow v2.0 自动化测试 ==
+-- 一、名单解析（parseText）--
+  [通过] T01 CSV 带表头解析行数
+  [通过] T01 识别出表头
+  [通过] T02 TSV 解析列数
+  [通过] T03 中文逗号识别
+  [通过] T04 JSON 解析行数
+  [通过] T04 JSON 学号列取值
+  [通过] T05 空输入返回空 rows
+  [通过] T05 空白输入返回空 rows
+  [通过] T06 引号内逗号不切分
+  [通过] T07 双空格分隔识别为无表头
+-- 二、列映射猜测（guessMapping）--
+  [通过] T08 标准表头映射
+  [通过] T09 无表头按列序猜测学号/姓名
+-- 三、学号校验（validateSid）--
+  [通过] T10 8 位数字合法
+  [通过] T11 12 位数字合法
+  [通过] T12 7 位数字非法
+  [通过] T13 13 位数字非法
+  [通过] T14 含字母非法
+  [通过] T15 空学号非法
+-- 四、导入计划（buildImportPlan：A1 核心逻辑）--
+  [通过] T16 成功导入 2 行（重复与非法被跳过）
+  [通过] T17 重复学号给出行号
+  [通过] T18 非法学号给出行号
+  [通过] T19 专业为空补「未填写」
+  [通过] T20 追加模式下与已有名单去重
+  [通过] T20 保留已有学生
+  [通过] T21 空行记入跳过
+  [通过] T21 正常行仍导入
+-- 五、答题统计（buildStatsView / statsCsv：A4 核心逻辑）--
+  [通过] T22 各选项计数
+  [通过] T23 作答总数
+  [通过] T24 正确数与正确率
+  [通过] T25 空作答 total=0
+  [通过] T25 空作答正确率 0
+  [通过] T26 CSV 含作答总数
+  [通过] T26 CSV 含正确率
+  [通过] T26 CSV 含逐条记录
+  [通过] T27 CSV 判定列正确
+  [通过] T28 昵称含逗号被引号包裹
+-- 六、隐私脱敏（maskSid：A5）--
+  [通过] T29 学号脱敏保留前后位
+  [通过] T30 非法学号返回占位
+  [通过] T31 空学号返回空串
+-- 七、教师身份（sha256Hex / verifyTeacherCode：A3）--
+  [通过] T32 SHA-256 标准向量（abc）
+  [通过] T33 口令摘要与预置常量一致
+  [通过] T34 正确口令通过校验
+  [通过] T35 错误口令被拒绝
+==================================
+合计：通过 43 项，失败 0 项</code></pre>
+    </div>
+  <div class="foot">本页为拆分单页版 · 综合总览请点顶部「综合总览」 · 《信息系统分析与设计》期末上机 · 2026 学年第一学期</div>
+</div>
+<script src="classflow-cloud.js"></script>
+<script src="classflow.js"></script>
+</body>
+</html>
