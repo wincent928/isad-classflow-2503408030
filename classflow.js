@@ -71,8 +71,8 @@
   function trim(v){ return String(v == null ? "" : v).trim(); }
   function byId(id){ return document.getElementById(id); }
   function baseHref(){
-    try { return decodeURIComponent(location.pathname).indexOf("html教材") > -1 ? "" : "../html教材/"; }
-    catch(e){ return ""; }
+    try { return decodeURIComponent(location.pathname).indexOf("html教材") > -1 ? "" : "https://dsdh-ar.github.io/ISAD/html教材/"; }
+    catch(e){ return "https://dsdh-ar.github.io/ISAD/html教材/"; }
   }
   function isHomepage(){
     return /index\.html$/.test(location.pathname) && decodeURIComponentSafe(location.pathname).indexOf("html教材") > -1;
